@@ -1,0 +1,23 @@
+{
+  "name": "lumina-imtvec-workshop",
+  "version": "1.1.0",
+  "author": "KasoluINT",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/package.mjs",
+    "package": "pnpm run build && python scripts/package_archive.py",
+    "test": "node scripts/package.mjs && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@lumina/workshop-sdk": "https://github.com/lumina-layer-studio/Lumina-Workshop-SDK/releases/download/v1.1.0/lumina-workshop-sdk-1.1.0.tgz"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

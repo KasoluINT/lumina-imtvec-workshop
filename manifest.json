@@ -1,0 +1,131 @@
+{
+  "manifestVersion": 2,
+  "id": "community.lumina-imtvec",
+  "version": "1.1.0",
+  "name": {
+    "zh-CN": "Lumina-IMTVec 矢量引擎",
+    "en-US": "Lumina-IMTVec Vectorizer"
+  },
+  "description": {
+    "zh-CN": "纯 ONNX 多模型 CNN 双层平面矢量引擎，支持透明底无损保留、8 类语义分割与可选智能色彩合并去毛边。",
+    "en-US": "Pure-ONNX multi-CNN dual-layer planar vector engine with RGBA transparency, 8-class part segmentation, and optional proportional color merging."
+  },
+  "publisher": "KasoluINT",
+  "workshopApi": {
+    "min": "1.1.0",
+    "maxExclusive": "2.0.0"
+  },
+  "luminaVersion": {
+    "min": "2.0.0"
+  },
+  "entrypoints": {
+    "ui": "ui/index.html"
+  },
+  "permissions": [
+    {
+      "name": "image.pick",
+      "reason": "由用户选择要转换的插画，读取像素后交给本地 ONNX 后端矢量化"
+    },
+    {
+      "name": "color-library.read",
+      "reason": "交接时读取当前宿主色库 ID，供 Lumina 转换器核对颜色"
+    },
+    {
+      "name": "handoff.image",
+      "reason": "把生成的双层平面矢量 SVG 与兼容 PNG 预览交给 Lumina 转换器"
+    }
+  ],
+  "backend": {
+    "entry": "backend/main.py",
+    "python": "3.12",
+    "lock": "backend/pylock.toml",
+    "platforms": [
+      "windows-x86_64"
+    ],
+    "capabilities": [],
+    "models": [
+      {
+        "id": "anime_part_seg",
+        "fileName": "anime_part_seg.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v1.1.0/anime_part_seg.onnx",
+        "sha256": "ea6000b2a80ea82035720ed283dcf0396ce35faa4e2487f2b01e8117667b5d25",
+        "bytes": 17189040,
+        "license": "Apache-2.0"
+      },
+      {
+        "id": "defect_repair_net",
+        "fileName": "defect_repair_net.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v1.1.0/defect_repair_net.onnx",
+        "sha256": "fb4067d30707558da9b13a8510221f05b3f65ddb55706f665f7a424bb6bb6b04",
+        "bytes": 2161066,
+        "license": "MIT"
+      },
+      {
+        "id": "element_grad",
+        "fileName": "element_grad.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v1.1.0/element_grad.onnx",
+        "sha256": "9547b978f734afb8116a7230765d877ccc8d28a66a3936a3a0d04cd871737969",
+        "bytes": 3325901,
+        "license": "MIT"
+      },
+      {
+        "id": "feature_part",
+        "fileName": "feature_part.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v1.1.0/feature_part.onnx",
+        "sha256": "ea76c11e8f806bb94a8f4c63331e211fb804940a74753e7357c0fc1ce94363aa",
+        "bytes": 2979926,
+        "license": "MIT"
+      },
+      {
+        "id": "line_net",
+        "fileName": "line_net.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v1.1.0/line_net.onnx",
+        "sha256": "4444f984b465d52529b9047036f2ae07f3dcfa83aad7cf5dce7a9c21063420d6",
+        "bytes": 5298974,
+        "license": "MIT"
+      },
+      {
+        "id": "line_vector_net",
+        "fileName": "line_vector_net.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v1.1.0/line_vector_net.onnx",
+        "sha256": "995eac5c2ca1a23698d435a780390cf7ca1e493da73a21bba66f203283e7dd80",
+        "bytes": 3399163,
+        "license": "MIT"
+      },
+      {
+        "id": "realesr_anime",
+        "fileName": "realesr_anime.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v1.1.0/realesr_anime.onnx",
+        "sha256": "a646b3e1fee5c543ecd7863e809e2edcb76a2e5e0d51130cd59a655de9c177dc",
+        "bytes": 2492839,
+        "license": "BSD-3-Clause"
+      },
+      {
+        "id": "surface_style",
+        "fileName": "surface_style.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v1.1.0/surface_style.onnx",
+        "sha256": "7ac2ecc2a03391841554a3c27add76d49db4ef8401cd96404135a7e6247031b2",
+        "bytes": 882912,
+        "license": "MIT"
+      }
+    ],
+    "variants": [
+      {
+        "id": "directml",
+        "name": {
+          "zh-CN": "DirectML GPU 加速",
+          "en-US": "DirectML GPU Acceleration"
+        },
+        "description": {
+          "zh-CN": "使用 Windows DirectML（NVIDIA / AMD / Intel 显卡）加速 ONNX 模型推理，不可用时自动回退 CPU。",
+          "en-US": "Accelerate ONNX inference with Windows DirectML (NVIDIA / AMD / Intel GPUs); falls back to CPU automatically."
+        },
+        "lock": "backend/pylock.dml.toml",
+        "platforms": [
+          "windows-x86_64"
+        ]
+      }
+    ],
+    "idleTimeoutSeconds": 300
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist-package/
+ui/index.html
+__pycache__/
+*.py[cod]
+.venv/
+*.log
