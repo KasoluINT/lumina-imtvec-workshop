@@ -1,7 +1,7 @@
 {
   "manifestVersion": 2,
   "id": "community.lumina-imtvec",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": {
     "zh-CN": "Lumina-IMTVec 矢量引擎",
     "en-US": "Lumina-IMTVec Vectorizer"
