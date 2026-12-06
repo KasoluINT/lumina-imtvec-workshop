@@ -17,16 +17,23 @@ asset = f'{manifest["id"]}-{manifest["version"]}.lumina-workshop'
 out_dir = ROOT / "dist-package"
 out = out_dir / asset
 
-module_license = (ROOT / "LICENSE").read_bytes()
+# Bundle full license, Apache-2.0 text, upstream NOTICE, commercial restriction, third-party & SDK licenses
+license_parts: list[bytes] = [(ROOT / "LICENSE").read_bytes()]
+for extra_name, banner in (
+    ("COMMERCIAL-LICENSE.md", b"\n\n--- COMMERCIAL-LICENSE.md ---\n\n"),
+    ("NOTICE", b"\n\n--- NOTICE ---\n\n"),
+    ("THIRD_PARTY_LICENSES.md", b"\n\n--- THIRD_PARTY_LICENSES.md ---\n\n"),
+    ("LICENSE-APACHE-2.0", b"\n\n--- LICENSE-APACHE-2.0 ---\n\n"),
+):
+    ep = ROOT / extra_name
+    if ep.is_file():
+        license_parts.append(banner + ep.read_bytes())
+
 sdk_license_path = ROOT / "node_modules" / "@lumina" / "workshop-sdk" / "LICENSE"
 if sdk_license_path.is_file():
-    combined_license = (
-        module_license
-        + b"\n\n--- @lumina/workshop-sdk LICENSE ---\n\n"
-        + sdk_license_path.read_bytes()
-    )
-else:
-    combined_license = module_license
+    license_parts.append(b"\n\n--- @lumina/workshop-sdk LICENSE ---\n\n" + sdk_license_path.read_bytes())
+
+combined_license = b"".join(license_parts)
 
 files: list[tuple[str, bytes]] = [
     ("manifest.json", manifest_bytes),

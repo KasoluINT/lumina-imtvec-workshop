@@ -22,12 +22,12 @@ hashes = { sha256 = "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84
 
 [[packages]]
 name = "pillow"
-version = "11.2.1"
+version = "13.0.0"
 [[packages.wheels]]
-name = "pillow-11.2.1-cp312-cp312-win_amd64.whl"
-url = "https://files.pythonhosted.org/packages/7c/18/24bff2ad716257fc03da964c5e8f05d9790a779a8895d6566e493ccf0189/pillow-11.2.1-cp312-cp312-win_amd64.whl"
-size = 2676768
-hashes = { sha256 = "14e33b28bf17c7a38eede290f77db7c664e4eb01f7869e37fa98a5aa95978941" }
+name = "pillow-13.0.0-cp312-cp312-win_amd64.whl"
+url = "https://files.pythonhosted.org/packages/ff/cd/73a79ecdc822076002eb24b5e1e4a530b0bb5310fcb6d239abbec877110b/pillow-13.0.0-cp312-cp312-win_amd64.whl"
+size = 7272166
+hashes = { sha256 = "ff3fe9eb621fbb9db4c4be33ab946f6bac5f98ab50ca8d3260503653656c961b" }
 
 [[packages]]
 name = "opencv-python-headless"

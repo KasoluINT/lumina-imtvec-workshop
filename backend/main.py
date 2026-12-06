@@ -1,9 +1,9 @@
-"""Lumina Creative Workshop backend for Lumina-IMTVec (pure ONNX dual-layer SVG engine).
+"""Lumina Creative Workshop backend for Lumina-IMTVec v2.0.0
+(25-ch BoundaryContourNetV4 + Stage-2 Refiner pure-ONNX dual-layer planar SVG engine).
 
-Exposes the ``vectorize`` operation over the Lumina Workshop backend control protocol (v1).
-All 8 ONNX models are declared in ``manifest.json`` and supplied by the host via
+All 5 self-contained ONNX models are declared in ``manifest.json`` and supplied by the host via
 ``task.models``. Outputs:
-  * ``svg``  - dual-layer gapless planar SVG (``image/svg+xml``)
+  * ``svg``  - dual-layer zero-overlap planar Cubic Bezier SVG (``image/svg+xml``)
   * ``png``  - rendered RGBA/RGB preview matching the SVG canvas (``image/png``)
   * ``meta`` - JSON summary (dimensions, path count, color count, options)
 """
@@ -17,6 +17,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import cv2
+import numpy as np
 from lumina_workshop_backend import Backend, TaskContext, TaskFailure
 
 _BACKEND_DIR = Path(__file__).resolve().parent
@@ -24,17 +26,49 @@ if str(_BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(_BACKEND_DIR))
 
 _MODEL_FILENAMES: dict[str, str] = {
-    "anime_part_seg": "anime_part_seg.onnx",
-    "defect_repair_net": "defect_repair_net.onnx",
-    "element_grad": "element_grad.onnx",
+    "boundary_contour_v4": "boundary_contour_v4.onnx",
+    "heatmap_refiner_stage2": "heatmap_refiner_stage2.onnx",
     "feature_part": "feature_part.onnx",
-    "line_net": "line_net.onnx",
-    "line_vector_net": "line_vector_net.onnx",
-    "realesr_anime": "realesr_anime.onnx",
     "surface_style": "surface_style.onnx",
+    "element_grad": "element_grad.onnx",
 }
 
 backend = Backend()
+
+
+def _hex_to_rgb(hx: str) -> tuple[int, int, int]:
+    s = (hx or "#ffffff").strip().lstrip("#")
+    if len(s) == 6:
+        try:
+            return (int(s[0:2], 16), int(s[2:4], 16), int(s[4:6], 16))
+        except ValueError:
+            pass
+    return (255, 255, 255)
+
+
+def _render_shapes_preview_rgb(w: int, h: int, bg_hex: str, shapes: list) -> np.ndarray:
+    """Fast pure-OpenCV 2x supersampled raster preview of dual-layer Bezier shapes (zero external renderer)."""
+    s = 2 if max(w, h) <= 1600 else 1
+    hs, ws = h * s, w * s
+    bg = _hex_to_rgb(bg_hex)
+    canvas = np.empty((hs, ws, 3), dtype=np.uint8)
+    canvas[:, :, 0] = bg[0]
+    canvas[:, :, 1] = bg[1]
+    canvas[:, :, 2] = bg[2]
+    for sh in shapes:
+        pts_o = sh.outer_path.sample(step=1.0)
+        if len(pts_o) < 3:
+            continue
+        col = _hex_to_rgb(sh.fill_hex)
+        polys = [np.rint(pts_o * s).astype(np.int32)]
+        for hp in sh.hole_paths:
+            pts_h = hp.sample(step=1.0)
+            if len(pts_h) >= 3:
+                polys.append(np.rint(pts_h * s).astype(np.int32))
+        cv2.fillPoly(canvas, polys, color=col, lineType=cv2.LINE_AA)
+    if s > 1:
+        canvas = cv2.resize(canvas, (w, h), interpolation=cv2.INTER_AREA)
+    return canvas
 
 
 def _prepare_weights_dir(task: TaskContext) -> Path:
@@ -46,7 +80,6 @@ def _prepare_weights_dir(task: TaskContext) -> Path:
             return Path(env_dir)
         raise TaskFailure("missing-models", "Required ONNX model files were not provided by the host.")
 
-    # Fast path: host already placed all models in a single directory with canonical names
     parents: set[Path] = set()
     all_canonical = True
     for mid, fname in _MODEL_FILENAMES.items():
@@ -60,7 +93,6 @@ def _prepare_weights_dir(task: TaskContext) -> Path:
     if all_canonical and len(parents) == 1:
         return next(iter(parents))
 
-    # Content-addressed fallback: hardlink (or copy) into task.work_dir/weights
     wdir = Path(task.work_dir) / "weights"
     wdir.mkdir(parents=True, exist_ok=True)
     for mid, fname in _MODEL_FILENAMES.items():
@@ -99,6 +131,7 @@ def vectorize_op(task: TaskContext) -> None:
 
     weights_dir = _prepare_weights_dir(task)
     os.environ["LUMINA_WEIGHTS_DIR"] = str(weights_dir)
+    os.environ["LBVEC_USE_CPP"] = "0"
     variant = getattr(task, "variant", None) or os.environ.get("LUMINA_WORKSHOP_BACKEND_VARIANT", "cpu")
     if variant == "cpu":
         os.environ["LUMINA_FORCE_CPU"] = "1"
@@ -106,18 +139,20 @@ def vectorize_op(task: TaskContext) -> None:
         os.environ.pop("LUMINA_FORCE_CPU", None)
 
     from PIL import Image, UnidentifiedImageError
-    from lumina_vec.feature_routing import clear_session_cache
-    from lumina_vec.pipeline import vectorize
+    from core.layered_vec import vectorize_image_layered
+    from core.line_net import clear_ort_cache
 
+    # Restrict accepted formats and enforce 40 MP safety cap BEFORE full pixel decode/load
     try:
-        with Image.open(io.BytesIO(raw)) as opened:
+        with Image.open(io.BytesIO(raw), formats=("PNG", "JPEG", "WEBP")) as opened:
+            if opened.width * opened.height > 40_000_000:
+                raise TaskFailure("image-too-large", "Image exceeds the 40 MP safety limit.")
             opened.load()
             img = opened.copy()
+    except TaskFailure:
+        raise
     except (UnidentifiedImageError, OSError, ValueError) as exc:
         raise TaskFailure("invalid-image", "Could not decode the selected image.") from exc
-
-    if img.width * img.height > 40_000_000:
-        raise TaskFailure("image-too-large", "Image exceeds the 40 MP safety limit.")
 
     def _on_progress(frac: float, _label: str = "") -> None:
         task.check_cancelled()
@@ -132,15 +167,18 @@ def vectorize_op(task: TaskContext) -> None:
             phase = "fitting"
         task.progress(pct, 100, phase)
 
+    target_colors = 96 if color_merge else 128
+    bezier_tol = 0.34 if smooth_lines else 0.24
+
     try:
-        svg_text, preview_img = vectorize(
+        res = vectorize_image_layered(
             img,
-            progress=_on_progress,
-            gradient_mode="clean",
-            smooth_lines=smooth_lines,
-            feature_routing=True,
-            color_merge=color_merge,
-            sr_scale=sr_scale,
+            bezier_tol=bezier_tol,
+            target_colors=target_colors,
+            preprocess="off",
+            grad_envelope_scope="large",
+            grad_max_line_len=36,
+            progress_cb=_on_progress,
         )
     except TaskFailure:
         raise
@@ -148,35 +186,37 @@ def vectorize_op(task: TaskContext) -> None:
         raise TaskFailure("vectorize-failed", f"Vectorization failed: {type(exc).__name__}") from exc
     finally:
         try:
-            clear_session_cache()
+            clear_ort_cache()
         except Exception:
             pass
 
     task.check_cancelled()
     task.progress(96, 100, "writing")
 
+    svg_text = res.svg_text
     svg_bytes = svg_text.encode("utf-8")
     if not svg_bytes:
         raise TaskFailure("empty-output", "Vectorization produced an empty SVG.")
 
+    preview_rgb = _render_shapes_preview_rgb(res.width, res.height, res.background_hex, res.shapes)
+    preview_out = Image.fromarray(preview_rgb, mode="RGB")
     png_buf = io.BytesIO()
-    preview_out = preview_img if preview_img.mode == "RGBA" else preview_img.convert("RGB")
     preview_out.save(png_buf, format="PNG")
     png_bytes = png_buf.getvalue()
-    w, h = preview_out.size
 
     path_count = svg_text.count("<path")
     color_count = len(set(m.lower() for m in re.findall(r'(?:fill|stroke)="(#[0-9a-fA-F]{6})"', svg_text)))
     meta_bytes = json.dumps(
         {
-            "width": w,
-            "height": h,
+            "width": res.width,
+            "height": res.height,
             "paths": path_count,
             "colors": color_count,
             "colorMerge": color_merge,
             "smoothLines": smooth_lines,
             "srScale": sr_scale,
             "variant": variant,
+            "engine": "lumina-imtvec-v2.0.0",
         },
         ensure_ascii=False,
     ).encode("utf-8")

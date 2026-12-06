@@ -13,7 +13,7 @@ test("manifest identity and version match package.json", async () => {
   assert.equal(manifest.id, "community.lumina-imtvec");
   assert.equal(manifest.version, pkg.version);
   assert.equal(manifest.entrypoints.ui, "ui/index.html");
-  assert.equal(manifest.backend.models.length, 8);
+  assert.equal(manifest.backend.models.length, 5);
 });
 
 test("bundled ui/index.html is self-contained and has <head> before <script>", async () => {
