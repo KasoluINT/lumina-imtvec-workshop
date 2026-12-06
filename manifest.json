@@ -1,14 +1,14 @@
 {
   "manifestVersion": 2,
   "id": "community.lumina-imtvec",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "name": {
     "zh-CN": "Lumina-IMTVec 矢量引擎",
     "en-US": "Lumina-IMTVec Vectorizer"
   },
   "description": {
-    "zh-CN": "25 通道神经边界场 + 零重叠共享半边双层三次贝塞尔 SVG 引擎（纯 ONNX，零 PyTorch，细发丝防断线防异色）。",
-    "en-US": "25-channel neural field & zero-overlap shared half-edge dual-layer Cubic Bezier SVG engine (pure ONNX, zero PyTorch)."
+    "zh-CN": "纯 ONNX 多模型 CNN 双层平面矢量引擎，支持透明底无损保留、8 类语义分割与可选智能色彩合并去毛边。",
+    "en-US": "Pure-ONNX multi-CNN dual-layer planar vector engine with RGBA transparency, 8-class part segmentation, and optional proportional color merging."
   },
   "publisher": "KasoluINT",
   "workshopApi": {
