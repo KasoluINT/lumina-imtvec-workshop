@@ -1,14 +1,14 @@
 {
   "manifestVersion": 2,
   "id": "community.lumina-imtvec",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "name": {
     "zh-CN": "Lumina-IMTVec 矢量引擎",
     "en-US": "Lumina-IMTVec Vectorizer"
   },
   "description": {
-    "zh-CN": "纯 ONNX 26 通道（含高光通道扁平取色）双层平面矢量引擎，支持圆弧转角平滑与可调墨线/锯齿参数。许可提示：代码 Apache-2.0，模型权重 CC-BY-NC-SA-4.0（仅限个人/学术/非商用，禁止用于付费软件或商业按需打印）。",
-    "en-US": "Pure-ONNX 26-ch dual-layer planar vector engine with highlight-subtracted flat sampling, rounded-arc fairing & tunable ink/smoothing controls. License notice: Code Apache-2.0; ONNX weights CC-BY-NC-SA-4.0 (Non-Commercial use only; no paid software or commercial print-on-demand)."
+    "zh-CN": "纯 ONNX 26 通道双层平面矢量引擎（高光扁平取色、圆弧平滑、可调墨线/锯齿）。许可：代码 Apache-2.0；权重 CC-BY-NC-SA-4.0，仅限非商用。",
+    "en-US": "Pure-ONNX 26-ch dual-layer planar vectorizer (highlight flat sampling, arc fairing, tunable ink/smoothing). License: Code Apache-2.0; weights CC-BY-NC-SA-4.0 (Non-Commercial only)."
   },
   "publisher": "KasoluINT",
   "workshopApi": {
