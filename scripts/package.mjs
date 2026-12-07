@@ -52,6 +52,15 @@ h1{font-size:17px;font-weight:600;margin:0}
 .opt b{display:block;font-size:13px}
 .opt small{color:var(--muted)}
 .row{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.srow{display:flex;flex-direction:column;gap:5px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;font-size:12.5px}
+.srow-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.srow-hdr b{font-size:12.8px}
+.srow-ctl{display:flex;align-items:center;gap:8px}
+.srow-ctl small{color:var(--muted);font-size:11px;min-width:22px;text-align:center}
+.srow-ctl input[type=range]{flex:1;accent-color:var(--accent)}
+.val-edit{cursor:text;font-weight:700;color:var(--accent);border-bottom:1px dashed var(--accent);padding:1px 4px;border-radius:5px;font-variant-numeric:tabular-nums}
+.val-edit:hover{background:var(--soft)}
+.val-input{width:64px;padding:1px 5px;border-radius:5px;border:1.5px solid var(--accent);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;text-align:right;outline:none}
 select{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:7px;background:var(--soft);color:var(--ink)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 button{font:inherit;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:500}
@@ -90,6 +99,22 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
         <option value="2" selected>2× (默认 / Default)</option>
         <option value="5">5× (高密线条 / Fine)</option>
       </select>
+    </div>
+    <div class="srow">
+      <div class="srow-hdr"><b id="lblTargetColors">目标色彩数量</b><span class="val-edit" id="targetColorsVal" title="点击数字直接修改">128</span></div>
+      <div class="srow-ctl"><small>48</small><input type="range" id="targetColors" min="48" max="256" step="4" value="128"><small>256</small></div>
+    </div>
+    <div class="srow">
+      <div class="srow-hdr"><b id="lblInkMin">墨线最小宽度</b><span class="val-edit" id="inkMinVal" title="点击数字直接修改">1.4 px</span></div>
+      <div class="srow-ctl"><small>0.4</small><input type="range" id="inkMin" min="0.4" max="6.0" step="0.1" value="1.4"><small>6.0</small></div>
+    </div>
+    <div class="srow">
+      <div class="srow-hdr"><b id="lblInkMax">墨线最大宽度</b><span class="val-edit" id="inkMaxVal" title="点击数字直接修改">3.3 px</span></div>
+      <div class="srow-ctl"><small>0.6</small><input type="range" id="inkMax" min="0.6" max="10.0" step="0.1" value="3.3"><small>10.0</small></div>
+    </div>
+    <div class="srow">
+      <div class="srow-hdr"><b id="lblOscSpan">锯齿平滑跨度（默认 10 px）</b><span class="val-edit" id="oscSpanVal" title="点击数字直接修改">10.0 px</span></div>
+      <div class="srow-ctl"><small>0</small><input type="range" id="oscSpan" min="0" max="30" step="0.5" value="10.0"><small>30</small></div>
     </div>
   </div>
   <div class="acts">

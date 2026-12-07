@@ -26,11 +26,105 @@ const hintColorMerge = document.getElementById("hintColorMerge") as HTMLElement;
 const lblSmooth = document.getElementById("lblSmooth") as HTMLElement;
 const hintSmooth = document.getElementById("hintSmooth") as HTMLElement;
 const lblScale = document.getElementById("lblScale") as HTMLElement;
+const lblTargetColors = document.getElementById("lblTargetColors") as HTMLElement;
+const lblInkMin = document.getElementById("lblInkMin") as HTMLElement;
+const lblInkMax = document.getElementById("lblInkMax") as HTMLElement;
+const lblOscSpan = document.getElementById("lblOscSpan") as HTMLElement;
+const targetColorsEl = document.getElementById("targetColors") as HTMLInputElement;
+const targetColorsValEl = document.getElementById("targetColorsVal") as HTMLElement;
+const inkMinEl = document.getElementById("inkMin") as HTMLInputElement;
+const inkMinValEl = document.getElementById("inkMinVal") as HTMLElement;
+const inkMaxEl = document.getElementById("inkMax") as HTMLInputElement;
+const inkMaxValEl = document.getElementById("inkMaxVal") as HTMLElement;
+const oscSpanEl = document.getElementById("oscSpan") as HTMLInputElement;
+const oscSpanValEl = document.getElementById("oscSpanVal") as HTMLElement;
 
 let isEn = false;
+let curTargetColors = 128;
+let curInkMin = 1.4;
+let curInkMax = 3.3;
+let curOscSpan = 10.0;
 let lastResult: ConversionResult | null = null;
 let previewUrl: string | null = null;
 let activeTaskId: string | null = null;
+
+function setTargetColors(v: number): void {
+  curTargetColors = Math.max(48, Math.min(256, Math.round(v)));
+  targetColorsEl.value = String(curTargetColors);
+  targetColorsValEl.textContent = String(curTargetColors);
+}
+function setInkMin(v: number): void {
+  curInkMin = Math.round(Math.max(0.4, Math.min(6.0, v)) * 10) / 10;
+  if (curInkMax < curInkMin) {
+    curInkMax = curInkMin;
+    inkMaxEl.value = curInkMax.toFixed(1);
+    inkMaxValEl.textContent = `${curInkMax.toFixed(1)} px`;
+  }
+  inkMinEl.value = curInkMin.toFixed(1);
+  inkMinValEl.textContent = `${curInkMin.toFixed(1)} px`;
+}
+function setInkMax(v: number): void {
+  curInkMax = Math.round(Math.max(0.6, Math.min(10.0, v)) * 10) / 10;
+  if (curInkMax < curInkMin) {
+    curInkMin = Math.min(6.0, curInkMax);
+    inkMinEl.value = curInkMin.toFixed(1);
+    inkMinValEl.textContent = `${curInkMin.toFixed(1)} px`;
+  }
+  inkMaxEl.value = curInkMax.toFixed(1);
+  inkMaxValEl.textContent = `${curInkMax.toFixed(1)} px`;
+}
+function setOscSpan(v: number): void {
+  curOscSpan = Math.round(Math.max(0.0, Math.min(30.0, v)) * 10) / 10;
+  oscSpanEl.value = curOscSpan.toFixed(1);
+  oscSpanValEl.textContent = curOscSpan <= 0.05 ? (isEn ? "0.0 px (Off)" : "0.0 px (关)") : `${curOscSpan.toFixed(1)} px`;
+}
+
+function bindInlineNumberEdit(
+  el: HTMLElement,
+  cfg: { get: () => number; set: (v: number) => void; min: number; max: number; step: number; decimals: number },
+): void {
+  el.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    if (el.querySelector("input")) return;
+    const prev = cfg.get();
+    const inp = document.createElement("input");
+    inp.type = "number";
+    inp.className = "val-input";
+    inp.min = String(cfg.min);
+    inp.max = String(cfg.max);
+    inp.step = String(cfg.step);
+    inp.value = cfg.decimals > 0 ? prev.toFixed(cfg.decimals) : String(Math.round(prev));
+    el.textContent = "";
+    el.appendChild(inp);
+    inp.focus();
+    inp.select();
+    let done = false;
+    const commit = (apply: boolean) => {
+      if (done) return;
+      done = true;
+      const raw = Number.parseFloat(inp.value);
+      if (apply && Number.isFinite(raw)) {
+        cfg.set(Math.max(cfg.min, Math.min(cfg.max, raw)));
+      } else {
+        cfg.set(prev);
+      }
+    };
+    inp.addEventListener("keydown", (ke) => {
+      if (ke.key === "Enter") { ke.preventDefault(); commit(true); }
+      else if (ke.key === "Escape") { ke.preventDefault(); commit(false); }
+    });
+    inp.addEventListener("blur", () => commit(true));
+  });
+}
+
+targetColorsEl.addEventListener("input", () => setTargetColors(Number.parseInt(targetColorsEl.value, 10)));
+inkMinEl.addEventListener("input", () => setInkMin(Number.parseFloat(inkMinEl.value)));
+inkMaxEl.addEventListener("input", () => setInkMax(Number.parseFloat(inkMaxEl.value)));
+oscSpanEl.addEventListener("input", () => setOscSpan(Number.parseFloat(oscSpanEl.value)));
+bindInlineNumberEdit(targetColorsValEl, { get: () => curTargetColors, set: setTargetColors, min: 48, max: 256, step: 1, decimals: 0 });
+bindInlineNumberEdit(inkMinValEl, { get: () => curInkMin, set: setInkMin, min: 0.4, max: 6.0, step: 0.1, decimals: 1 });
+bindInlineNumberEdit(inkMaxValEl, { get: () => curInkMax, set: setInkMax, min: 0.6, max: 10.0, step: 0.1, decimals: 1 });
+bindInlineNumberEdit(oscSpanValEl, { get: () => curOscSpan, set: setOscSpan, min: 0, max: 30, step: 0.5, decimals: 1 });
 
 function applyLocale(state: WorkshopUiState): void {
   applyWorkshopUiState(state);
@@ -49,6 +143,11 @@ function applyLocale(state: WorkshopUiState): void {
     ? "Fit clean Cubic Bezier & arc curves along shared boundaries."
     : "将共享边界拟合为平滑三次贝塞尔曲线与圆弧。";
   lblScale.textContent = isEn ? "Detail Scale" : "细节放大倍率";
+  lblTargetColors.textContent = isEn ? "Target Colors (click number to edit)" : "目标色彩数量（点击数字可修改）";
+  lblInkMin.textContent = isEn ? "Ink Min Width" : "墨线最小宽度";
+  lblInkMax.textContent = isEn ? "Ink Max Width" : "墨线最大宽度";
+  lblOscSpan.textContent = isEn ? "Jaggedness Smoothing Span (default 10 px)" : "锯齿平滑跨度（默认 10 px）";
+  setOscSpan(curOscSpan);
   convertBtn.textContent = isEn ? "Choose Image & Vectorize" : "选择图片并转换";
   cancelBtn.textContent = isEn ? "Cancel" : "取消";
   handoffBtn.textContent = isEn ? "Send to Lumina Converter" : "交给 Lumina 转换器";
@@ -113,7 +212,15 @@ async function main(): Promise<void> {
       barFillEl.style.width = "3%";
       const task = await client.backend.submit({
         operation: "vectorize",
-        params: { colorMerge, smoothLines, srScale },
+        params: {
+          colorMerge,
+          smoothLines,
+          srScale,
+          targetColors: curTargetColors,
+          inkMin: curInkMin,
+          inkMax: curInkMax,
+          oscSpan: curOscSpan,
+        },
         inputs: [{ name: "image", fileName, mimeType, bytes: picked.bytes }],
         idempotencyKey: crypto.randomUUID(),
       });

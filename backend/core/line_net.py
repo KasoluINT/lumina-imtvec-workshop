@@ -19,9 +19,14 @@ import gc
 
 import os
 import numpy as np
-torch = None  # Pure-ONNX Workshop backend (zero PyTorch)
-nn = None
-F = None
+try:
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+except ImportError:  # Pure-ONNX runtime mode (zero PyTorch required)
+    torch = None  # type: ignore[assignment]
+    nn = None  # type: ignore[assignment]
+    F = None  # type: ignore[assignment]
 
 OFFSET_SPAN_PX = 24.0   # ch4/ch5 encode [-12, +12] px via 0.5 + d / 24.0
 HALF_WIDTH_MAX_PX = 16.0  # ch8 encodes [0, 16] px half-width (32 px full width)

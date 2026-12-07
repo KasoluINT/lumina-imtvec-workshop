@@ -126,6 +126,21 @@ def vectorize_op(task: TaskContext) -> None:
     if sr_scale not in (2.0, 5.0):
         sr_scale = 2.0
 
+    def _fparam(key: str, default: float, lo: float, hi: float) -> float:
+        try:
+            v = float(params.get(key, default))
+            if not np.isfinite(v):
+                return default
+            return max(lo, min(hi, v))
+        except (TypeError, ValueError):
+            return default
+
+    default_colors = 96 if color_merge else 128
+    target_colors = int(round(_fparam("targetColors", float(default_colors), 48.0, 256.0)))
+    ink_min = round(_fparam("inkMin", 1.4, 0.4, 6.0), 2)
+    ink_max = round(max(ink_min, _fparam("inkMax", 3.3, 0.6, 10.0)), 2)
+    osc_span = round(_fparam("oscSpan", 10.0 if smooth_lines else 0.0, 0.0, 30.0), 2)
+
     task.check_cancelled()
     task.progress(0, 100, "preparing")
 
@@ -167,7 +182,6 @@ def vectorize_op(task: TaskContext) -> None:
             phase = "fitting"
         task.progress(pct, 100, phase)
 
-    target_colors = 96 if color_merge else 128
     bezier_tol = 0.34 if smooth_lines else 0.24
 
     try:
@@ -178,6 +192,8 @@ def vectorize_op(task: TaskContext) -> None:
             preprocess="off",
             grad_envelope_scope="large",
             grad_max_line_len=36,
+            ink_width_range=(ink_min, ink_max),
+            osc_span_px=osc_span,
             progress_cb=_on_progress,
         )
     except TaskFailure:
@@ -215,8 +231,12 @@ def vectorize_op(task: TaskContext) -> None:
             "colorMerge": color_merge,
             "smoothLines": smooth_lines,
             "srScale": sr_scale,
+            "targetColors": target_colors,
+            "inkMin": ink_min,
+            "inkMax": ink_max,
+            "oscSpan": osc_span,
             "variant": variant,
-            "engine": "lumina-imtvec-v2.0.0",
+            "engine": "lumina-imtvec-v2.1.0",
         },
         ensure_ascii=False,
     ).encode("utf-8")

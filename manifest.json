@@ -1,14 +1,14 @@
 {
   "manifestVersion": 2,
   "id": "community.lumina-imtvec",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "name": {
     "zh-CN": "Lumina-IMTVec 矢量引擎",
     "en-US": "Lumina-IMTVec Vectorizer"
   },
   "description": {
-    "zh-CN": "纯 ONNX 多模型 CNN 双层平面矢量引擎，支持透明底无损保留、8 类语义分割与可选智能色彩合并去毛边。",
-    "en-US": "Pure-ONNX multi-CNN dual-layer planar vector engine with RGBA transparency, 8-class part segmentation, and optional proportional color merging."
+    "zh-CN": "纯 ONNX 26 通道（含高光通道扁平取色）双层平面矢量引擎，支持透明底无损保留、圆弧转角平滑与可调墨线/锯齿参数。",
+    "en-US": "Pure-ONNX 26-ch (with highlight-subtracted flat color sampling) dual-layer planar vector engine with rounded-arc corner fairing and tunable ink/smoothing controls."
   },
   "publisher": "KasoluINT",
   "workshopApi": {
@@ -47,17 +47,17 @@
       {
         "id": "boundary_contour_v4",
         "fileName": "boundary_contour_v4.onnx",
-        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.0.0/boundary_contour_v4.onnx",
-        "sha256": "d599383388f0825ee9ed1894fd4a353edcc6f3cb42df4aadbd0f1d5d4e436efa",
-        "bytes": 3467425,
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.1.0/boundary_contour_v4.onnx",
+        "sha256": "f792f6a6843ba5b0945aafe8654a0ffd22b208901f1b8cb375573c04fff8dff4",
+        "bytes": 3863156,
         "license": "CC-BY-NC-SA-4.0"
       },
       {
         "id": "heatmap_refiner_stage2",
         "fileName": "heatmap_refiner_stage2.onnx",
-        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.0.0/heatmap_refiner_stage2.onnx",
-        "sha256": "812770db5e8955d9270587ff540789e5d75d9f68a9af95ea30cba84f364fb53e",
-        "bytes": 4511323,
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.1.0/heatmap_refiner_stage2.onnx",
+        "sha256": "cc1778893f9023f5d95b568ffeb2d0bdcdd84cca80ed37ad6c5c21b19e515815",
+        "bytes": 4511295,
         "license": "CC-BY-NC-SA-4.0"
       },
       {
