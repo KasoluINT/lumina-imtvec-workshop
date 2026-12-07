@@ -1,24 +1,25 @@
-Lumina-IMTVec v2.0.0 — Dual Open-Source & Non-Commercial Reference License
+Lumina-IMTVec v2.1.1 — Dual Code (Apache-2.0) & Model Weights (CC-BY-NC-SA-4.0) License
 
 Copyright (c) 2026 KasoluINT (Lumina-IMTVec)
 
 1. Source Code License (Apache License 2.0):
-   The original source code in this repository is licensed under the Apache
-   License, Version 2.0 (SPDX: Apache-2.0). You may obtain a copy of the full
-   license text in `LICENSE-APACHE-2.0`. Upstream attribution notices are
-   preserved in `NOTICE`.
+   The original source code authored by KasoluINT in this repository (`backend/`,
+   `src/`, `scripts/`) is licensed under the Apache License, Version 2.0
+   (SPDX: Apache-2.0; full text in `LICENSE-APACHE-2.0`). Upstream attribution
+   notices for Lumina-Vec (Apache-2.0) are preserved in `NOTICE`.
+   The host bridge library `@lumina/workshop-sdk` bundled into `ui/index.html`
+   retains its own upstream license notice (included in this archive).
 
-2. Non-Commercial Reference Restriction for Models, Datasets & Showcase Assets
-   (禁止商用参考声明):
-   Notwithstanding any permissive grant for general utility code, ALL
-   self-trained neural network weights (`boundary_contour_v4.onnx`,
+2. Self-Trained ONNX Model Weights License (CC-BY-NC-SA-4.0 — Non-Commercial):
+   All 5 self-trained ONNX model weights (`boundary_contour_v4.onnx`,
    `heatmap_refiner_stage2.onnx`, `feature_part.onnx`, `surface_style.onnx`,
-   `element_grad.onnx`), synthetic analytic training corpora, benchmark
-   pipelines, and visual showcase outputs distributed under Lumina-IMTVec v2.0.0
-   are strictly licensed for **Non-Commercial Personal, Academic, and Community
-   Research / Reference ONLY** (CC BY-NC-SA 4.0 / Non-Commercial Reference).
+   `element_grad.onnx`) are licensed under Creative Commons Attribution-
+   NonCommercial-ShareAlike 4.0 International (SPDX: CC-BY-NC-SA-4.0).
 
-   Commercial use, commercial SaaS/API hosting, paid product integration,
-   commercial redistribution, or using these weights/outputs as commercial
-   training references is STRICTLY PROHIBITED without prior written commercial
-   authorization from KasoluINT. See `COMMERCIAL-LICENSE.md` for full terms.
+   Scope of Non-Commercial Restriction:
+   - Permitted: Personal hobby use, non-commercial community use inside Lumina
+     Studio, academic research, and non-commercial redistribution with attribution.
+   - Restricted without prior written commercial authorization from KasoluINT:
+     Deploying the weights in paid software/SaaS/APIs, commercial print-on-demand
+     production pipelines, or using the weights/datasets as commercial model
+     distillation/training references. See `COMMERCIAL-LICENSE.md` for details.

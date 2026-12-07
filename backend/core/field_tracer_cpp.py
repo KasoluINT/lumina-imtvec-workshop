@@ -51,20 +51,20 @@ def sample_mixed_path_cpp(kinds: np.ndarray, ctrl: np.ndarray, step: float = 0.5
     for i in range(n_seg):
         k = int(kinds[i])
         c = ctrl[i]
-        if k == 0:  # Line: c[0] -> c[3]
-            p0, p1 = c[0], c[3]
+        if k == 0:  # Line: c[0] -> c[1]
+            p0, p1 = c[0], c[1]
             d = float(math.hypot(p1[0] - p0[0], p1[1] - p0[1]))
             n = max(1, int(math.ceil(d / st)))
             ts = np.linspace(0.0 if i == 0 else 1.0 / n, 1.0, n + (1 if i == 0 else 0))[:, None]
             parts.append(p0 * (1.0 - ts) + p1 * ts)
-        elif k == 1:  # Quad: c[0], c[1], c[3]
-            p0, p1, p2 = c[0], c[1], c[3]
+        elif k == 1:  # Quad: c[0], c[1], c[2]
+            p0, p1, p2 = c[0], c[1], c[2]
             d = float(math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + math.hypot(p2[0] - p1[0], p2[1] - p1[1]))
             n = max(2, int(math.ceil(d / st)))
             t = np.linspace(0.0 if i == 0 else 1.0 / n, 1.0, n + (1 if i == 0 else 0))[:, None]
             mt = 1.0 - t
             parts.append((mt * mt) * p0 + (2.0 * mt * t) * p1 + (t * t) * p2)
-        else:  # Cubic: c[0..3]
+        else:  # Cubic (k==2) or Arc cubic-ctrl (k==3): c[0..3]
             p0, p1, p2, p3 = c[0], c[1], c[2], c[3]
             d = float(
                 math.hypot(p1[0] - p0[0], p1[1] - p0[1])
@@ -119,9 +119,9 @@ def simplify_bezier_batch_cpp(
     return np.asarray(out_k, dtype=np.uint8), np.asarray(out_c, dtype=np.float64)
 
 
-def extend_bevel_seams_component_cpp(*args, **kwargs) -> tuple[int, int]:
+def extend_bevel_seams_component_cpp(*args, **kwargs) -> tuple[bool, tuple[int, int, int, int]]:
     """Safe no-op in pure-Python Workshop mode (prevents cross-boundary spills)."""
-    return 0, 0
+    return False, (0, 0, 0, 0)
 
 
 def compile_component_rings_cpp(*args, **kwargs):

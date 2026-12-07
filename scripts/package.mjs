@@ -73,6 +73,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
 .prev{margin-top:14px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:repeating-conic-gradient(var(--checker-a) 0 25%,var(--checker-b) 0 50%) 0 0/16px 16px;text-align:center}
 .prev img{max-width:100%;max-height:320px;display:block;margin:0 auto;object-fit:contain}
 .meta{padding:7px 10px;background:var(--card);border-top:1px solid var(--line);font-size:12px;color:var(--muted);text-align:left}
+.lic-note{margin-top:10px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:11.5px;color:var(--muted);line-height:1.45}
 </style>
 </head>
 <body>
@@ -122,6 +123,7 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
     <button id="cancel" hidden>取消</button>
     <button id="handoff" disabled>交给 Lumina 转换器</button>
   </div>
+  <div class="lic-note" id="licNote">许可提示：插件代码遵循 Apache-2.0；内置 5 个自训 ONNX 权重遵循 CC-BY-NC-SA-4.0，仅限个人/学术/非商用（禁止用于付费软件、商业 API 或商业按需打印流水线）。</div>
   <div class="status" id="status">正在连接宿主…</div>
   <div class="bar"><i id="barFill"></i></div>
   <div class="prog" id="progress"></div>

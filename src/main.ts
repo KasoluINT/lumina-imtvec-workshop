@@ -38,6 +38,7 @@ const inkMaxEl = document.getElementById("inkMax") as HTMLInputElement;
 const inkMaxValEl = document.getElementById("inkMaxVal") as HTMLElement;
 const oscSpanEl = document.getElementById("oscSpan") as HTMLInputElement;
 const oscSpanValEl = document.getElementById("oscSpanVal") as HTMLElement;
+const licNoteEl = document.getElementById("licNote") as HTMLElement;
 
 let isEn = false;
 let curTargetColors = 128;
@@ -151,6 +152,9 @@ function applyLocale(state: WorkshopUiState): void {
   convertBtn.textContent = isEn ? "Choose Image & Vectorize" : "选择图片并转换";
   cancelBtn.textContent = isEn ? "Cancel" : "取消";
   handoffBtn.textContent = isEn ? "Send to Lumina Converter" : "交给 Lumina 转换器";
+  licNoteEl.textContent = isEn
+    ? "License Notice: Plugin code is Apache-2.0; the 5 self-trained ONNX weights are CC-BY-NC-SA-4.0 (Non-Commercial personal/academic/community use only; no paid software, commercial APIs, or commercial print-on-demand)."
+    : "许可提示：插件代码遵循 Apache-2.0；内置 5 个自训 ONNX 权重遵循 CC-BY-NC-SA-4.0，仅限个人/学术/非商用（禁止用于付费软件、商业 API 或商业按需打印流水线）。";
 }
 
 function setStatus(text: string): void {
