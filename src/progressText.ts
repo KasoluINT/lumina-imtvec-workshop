@@ -1,20 +1,22 @@
 const PHASE_ZH: Record<string, string> = {
-  preparing: "准备图像与模型",
-  analyzing: "多模型 CNN 特征与 8 类语义分析",
-  partitioning: "无损线稿与双层平面分区",
-  merging: "比例色彩合并、细发丝均色与去毛边",
-  fitting: "共享矢量边界三次贝塞尔拟合",
-  writing: "生成双层 SVG 与预览",
+  preparing: "安全解码图像与加载单模型权重",
+  analyzing: "一阶 V4 26 通道神经边界与角点场推理",
+  partitioning: "渐变扩散去噪、AA 去混色与单区渐变分阶",
+  merging: "软渐变域合并与线性 / 椭圆径向渐变拟合",
+  topology: "构建亚像素共享边界拓扑图与 T 结点平滑",
+  fitting: "共享链 L / A / Q / C 多图元精确拟合",
+  writing: "组装无重叠 SVG 与高保真 PNG 预览",
   done: "矢量化完成",
 };
 
 const PHASE_EN: Record<string, string> = {
-  preparing: "Preparing image & models",
-  analyzing: "Multi-CNN & 8-class part analysis",
-  partitioning: "Dual-layer planar partitioning",
-  merging: "Proportional color merge & fringe cleanup",
-  fitting: "Shared Cubic Bezier boundary fitting",
-  writing: "Writing SVG & preview outputs",
+  preparing: "Decoding image & loading Stage-1 V4 ONNX",
+  analyzing: "Running Stage-1 V4 26-ch boundary & corner CNN",
+  partitioning: "Gradient diffusion, AA unmixing & step stratification",
+  merging: "Soft-seam gradient domain merging & fitting",
+  topology: "Building subpixel shared-boundary planar graph",
+  fitting: "Fitting shared L / A / Q / C curve primitives",
+  writing: "Writing zero-overlap SVG & preview PNG",
   done: "Vectorization complete",
 };
 
@@ -29,9 +31,7 @@ export function describeProgress(
   const label = phase ? ((isEn ? PHASE_EN[phase] : PHASE_ZH[phase]) ?? phase) : (isEn ? "Working" : "处理中");
   const sec = Math.floor(elapsedSeconds);
   if (phase === "done") {
-    return isEn
-      ? `${label} · ${sec}s`
-      : `${label} · 用时 ${sec} 秒`;
+    return isEn ? `${label} · ${sec}s` : `${label} · 用时 ${sec} 秒`;
   }
   const parts = [`${label} (${pct}%)`];
   if (sec >= 1) parts.push(isEn ? `${sec}s elapsed` : `已用 ${sec} 秒`);

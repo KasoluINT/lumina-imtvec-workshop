@@ -1,19 +1,21 @@
-# Lumina-IMTVec v2.0.0 · Lumina Studio Creative Workshop Module
+# Lumina-IMTVec v3.0.0 · Lumina Studio Creative Workshop Module
 
 **Module ID:** `community.lumina-imtvec`  
-**Version:** `2.0.0`  
+**Version:** `3.0.0`  
 **Publisher:** `KasoluINT`  
 **Upstream Engine:** [KasoluINT/Lumina-IMTVec](https://github.com/KasoluINT/Lumina-IMTVec)
 
-## What's New in v2.0.0 (Addressing Workshop PR #20 Review Feedback)
-- **Next-Gen 25-ch Neural Field Engine (`BoundaryContourNetV4` + Stage-2 Refiner)**: Upgrades from 8 legacy models (`37.7 MB`) to **5 self-contained ONNX models (`14.8 MB`)** with zero external tensor data and zero PyTorch dependency.
-- **Zero-Overlap Shared Half-Edge Planar SVG**: Layer-1 color compartments share exact Cubic Bézier boundaries (`0.0 px²` overlap) with continuous Layer-2 ink ribbons.
+## What's New in v3.0.0 (`Subpixel-Vec`)
+- **Single-Model Stage-1 V4 Architecture (`3.86 MB`, 4× Lighter)**: Replaces the legacy 5-model dual-layer ink-extraction pipeline (`15.56 MB`) with **1 self-contained Stage-1 V4 26-ch ONNX model** (`boundary_contour_v4.onnx`, zero external tensor data, zero PyTorch dependency).
+- **Subpixel Shared-Boundary Planar Engine (`L / A / Q / C`)**: Eliminates ink-ribbon splitting artifacts by fitting every shared region boundary once using exact analytical reversal (`0.0 px²` overlap) with CIE linear-toe OKLab quantization, smooth T-junction continuation, and RGBA transparency preservation.
+- **4 Per-Region Gradient Stratification Tiers**: `低 (≤3 阶)` / `中 (≤5 阶)` / `高 (≤8 阶，默认)` / `极致 (≤14 阶)` plus dual output modes (`纯色平滑分层` default for Lumina 3D stacked-color printing, and `真 SVG 渐变` with `<linearGradient>` + elliptical `<radialGradient>`).
+- **Optional Anti-Seam Underlay Toggle**: Defaults to pure `0.0 px` zero-overlap fills for Lumina Converter; optionally enables a `1.0 px` underlay stroke to suppress WebView/browser anti-aliasing hairline seams.
 - **Security & Compliance Hardening**:
-  1. Zero `subprocess`, zero `nvidia-smi`, and zero external debug file writes outside `task.work_dir`; `manifest.json` `capabilities` stays `[]`.
-  2. Full license texts (`LICENSE`, `COMMERCIAL-LICENSE.md`, `NOTICE`, `THIRD_PARTY_LICENSES.md`, `LICENSE-APACHE-2.0`, `@lumina/workshop-sdk/LICENSE`) bundled into package `LICENSE`; all 5 model licenses unified to `CC-BY-NC-SA-4.0`.
-  3. Explicitly calls `onnxruntime.disable_telemetry_events()` before session creation.
-  4. Upgrades `Pillow` to `13.0.0` (`GHSA-wqgw-9xfh-qf2g` fixed) in both `pylock.toml` and `pylock.dml.toml`, restricts `Image.open(..., formats=("PNG", "JPEG", "WEBP"))`, and enforces the 40 MP cap before `load()`/`copy()`.
+  1. Zero `subprocess`, zero `nvidia-smi`, zero native `.dll` binaries in archive, and zero file writes outside `task.work_dir`; `manifest.json` `capabilities` stays `[]`.
+  2. Explicitly calls `onnxruntime.disable_telemetry_events()` before session creation.
+  3. Restricts `Image.open(..., formats=("PNG", "JPEG", "WEBP"))` and enforces the 40 MP safety cap before `load()`/`copy()` on patched `Pillow 13.0.0` (`GHSA-wqgw-9xfh-qf2g`).
+  4. Discloses license scope **before install** (`manifest.json` `description`) and **before conversion** (Workshop UI license notice + bundled `LICENSE`).
 
 ## Licenses
-- Source code: **Apache License 2.0** (`LICENSE-APACHE-2.0`).
-- Self-trained ONNX model weights & showcase outputs: **Non-Commercial Reference Only** (`CC-BY-NC-SA-4.0`, see `COMMERCIAL-LICENSE.md`).
+- Source code (`backend/`, `src/`, `scripts/`): **Apache License 2.0** (`LICENSE-APACHE-2.0`).
+- Self-trained ONNX model weight (`boundary_contour_v4.onnx`): **CC-BY-NC-SA-4.0** (Non-Commercial; see `COMMERCIAL-LICENSE.md`). Users retain full copyright to their own source artwork.

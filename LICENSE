@@ -1,4 +1,4 @@
-Lumina-IMTVec v2.1.1 — Dual Code (Apache-2.0) & Model Weights (CC-BY-NC-SA-4.0) License
+Lumina-IMTVec v3.0.0 — Dual Code (Apache-2.0) & Model Weight (CC-BY-NC-SA-4.0) License
 
 Copyright (c) 2026 KasoluINT (Lumina-IMTVec)
 
@@ -10,16 +10,23 @@ Copyright (c) 2026 KasoluINT (Lumina-IMTVec)
    The host bridge library `@lumina/workshop-sdk` bundled into `ui/index.html`
    retains its own upstream license notice (included in this archive).
 
-2. Self-Trained ONNX Model Weights License (CC-BY-NC-SA-4.0 — Non-Commercial):
-   All 5 self-trained ONNX model weights (`boundary_contour_v4.onnx`,
-   `heatmap_refiner_stage2.onnx`, `feature_part.onnx`, `surface_style.onnx`,
-   `element_grad.onnx`) are licensed under Creative Commons Attribution-
-   NonCommercial-ShareAlike 4.0 International (SPDX: CC-BY-NC-SA-4.0).
+2. Self-Trained ONNX Model Weight License (CC-BY-NC-SA-4.0 — Non-Commercial):
+   The single self-trained Stage-1 V4 ONNX model weight
+   (`boundary_contour_v4.onnx`, 3,863,156 bytes) is licensed under Creative
+   Commons Attribution-NonCommercial-ShareAlike 4.0 International
+   (SPDX: CC-BY-NC-SA-4.0).
 
-   Scope of Non-Commercial Restriction:
-   - Permitted: Personal hobby use, non-commercial community use inside Lumina
-     Studio, academic research, and non-commercial redistribution with attribution.
-   - Restricted without prior written commercial authorization from KasoluINT:
-     Deploying the weights in paid software/SaaS/APIs, commercial print-on-demand
-     production pipelines, or using the weights/datasets as commercial model
-     distillation/training references. See `COMMERCIAL-LICENSE.md` for details.
+   Scope of License & Non-Commercial Restriction:
+   - User Artwork Ownership: Users retain all copyright to their own input
+     images.
+   - Permitted (Non-Commercial): Personal hobby use, personal 3D printing,
+     non-commercial community use inside Lumina Studio, academic research, and
+     non-commercial redistribution of the model weight with attribution.
+   - Restricted Without Prior Written Commercial Authorization from KasoluINT:
+     (a) Integrating `boundary_contour_v4.onnx` into paid software, commercial
+         SaaS/cloud services, or monetized APIs;
+     (b) Operating commercial print-on-demand / commercial batch production
+         pipelines powered by the model weight;
+     (c) Using the model weight or training datasets for commercial model
+         training or distillation.
+   See `COMMERCIAL-LICENSE.md` for full details.

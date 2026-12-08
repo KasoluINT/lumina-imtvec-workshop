@@ -3,6 +3,9 @@ import { MODULE_ID, MODULE_VERSION } from "./version.ts";
 
 const MM_PER_PIXEL = 25.4 / 300;
 
+export type ColorTier = "low" | "medium" | "high" | "ultra";
+export type GradientMode = "solid" | "svg_gradient";
+
 export interface ConversionResult {
   projectId: string;
   pngBytes: ArrayBuffer;
@@ -11,9 +14,13 @@ export interface ConversionResult {
   pixelHeight: number;
   paths: number;
   colors: number;
-  colorMerge: boolean;
-  smoothLines: boolean;
-  srScale: number;
+  colorTier: ColorTier;
+  maxGradSteps: number;
+  gradientMode: GradientMode;
+  gapFiller: boolean;
+  linearGradients: number;
+  radialGradients: number;
+  tol: number;
   inputName: string;
 }
 
@@ -56,10 +63,12 @@ export function buildHandoffRequest(
       renderSchemaVersion: ctx.renderSchema,
       payload: {
         source: result.inputName,
-        engine: "lumina-imtvec",
-        colorMerge: result.colorMerge,
-        smoothLines: result.smoothLines,
-        srScale: result.srScale,
+        engine: "lumina-imtvec-subpixel-v3",
+        colorTier: result.colorTier,
+        maxGradSteps: result.maxGradSteps,
+        gradientMode: result.gradientMode,
+        gapFiller: result.gapFiller,
+        tol: result.tol,
       },
     },
   };

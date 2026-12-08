@@ -1,14 +1,14 @@
 {
   "manifestVersion": 2,
   "id": "community.lumina-imtvec",
-  "version": "2.1.7",
+  "version": "3.0.0",
   "name": {
     "zh-CN": "Lumina-IMTVec 矢量引擎",
     "en-US": "Lumina-IMTVec Vectorizer"
   },
   "description": {
-    "zh-CN": "纯 ONNX 多模型 CNN 双层平面矢量引擎，支持透明底无损保留、8 类语义分割与可选智能色彩合并去毛边。",
-    "en-US": "Pure-ONNX multi-CNN dual-layer planar vector engine with RGBA transparency, 8-class part segmentation, and optional proportional color merging."
+    "zh-CN": "单模型 Stage-1 V4 亚像素共享边界矢量引擎，支持低/中/高/极致 4 档渐变分阶、真 SVG 渐变与透明底。代码 Apache-2.0，自训模型 CC-BY-NC-SA-4.0（仅限非商用）。",
+    "en-US": "Single-ONNX Stage-1 V4 subpixel shared-boundary vectorizer with 4 gradient tiers, SVG gradients & RGBA. Code: Apache-2.0; model weights: CC-BY-NC-SA-4.0 (Non-Commercial only)."
   },
   "publisher": "KasoluINT",
   "workshopApi": {
@@ -32,7 +32,7 @@
     },
     {
       "name": "handoff.image",
-      "reason": "把生成的双层平面矢量 SVG 与兼容 PNG 预览交给 Lumina 转换器"
+      "reason": "把生成的亚像素共享边界平面矢量 SVG 与兼容 PNG 预览交给 Lumina 转换器"
     }
   ],
   "backend": {
@@ -50,38 +50,6 @@
         "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.1.0/boundary_contour_v4.onnx",
         "sha256": "f792f6a6843ba5b0945aafe8654a0ffd22b208901f1b8cb375573c04fff8dff4",
         "bytes": 3863156,
-        "license": "CC-BY-NC-SA-4.0"
-      },
-      {
-        "id": "heatmap_refiner_stage2",
-        "fileName": "heatmap_refiner_stage2.onnx",
-        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.1.0/heatmap_refiner_stage2.onnx",
-        "sha256": "cc1778893f9023f5d95b568ffeb2d0bdcdd84cca80ed37ad6c5c21b19e515815",
-        "bytes": 4511295,
-        "license": "CC-BY-NC-SA-4.0"
-      },
-      {
-        "id": "feature_part",
-        "fileName": "feature_part.onnx",
-        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.0.0/feature_part.onnx",
-        "sha256": "ea76c11e8f806bb94a8f4c63331e211fb804940a74753e7357c0fc1ce94363aa",
-        "bytes": 2979926,
-        "license": "CC-BY-NC-SA-4.0"
-      },
-      {
-        "id": "surface_style",
-        "fileName": "surface_style.onnx",
-        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.0.0/surface_style.onnx",
-        "sha256": "7ac2ecc2a03391841554a3c27add76d49db4ef8401cd96404135a7e6247031b2",
-        "bytes": 882912,
-        "license": "CC-BY-NC-SA-4.0"
-      },
-      {
-        "id": "element_grad",
-        "fileName": "element_grad.onnx",
-        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.0.0/element_grad.onnx",
-        "sha256": "9547b978f734afb8116a7230765d877ccc8d28a66a3936a3a0d04cd871737969",
-        "bytes": 3325901,
         "license": "CC-BY-NC-SA-4.0"
       }
     ],

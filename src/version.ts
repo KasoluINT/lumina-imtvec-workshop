@@ -1,4 +1,4 @@
-import manifest from "../manifest.json";
+import { id, version } from "../manifest.json";
 
-export const MODULE_ID: string = manifest.id;
-export const MODULE_VERSION: string = manifest.version;
+export const MODULE_ID: string = id;
+export const MODULE_VERSION: string = version;
