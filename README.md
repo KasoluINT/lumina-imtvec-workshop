@@ -1,7 +1,7 @@
-# Lumina-IMTVec v3.0.1 · Lumina Studio Creative Workshop Module
+# Lumina-IMTVec v3.0.2 · Lumina Studio Creative Workshop Module
 
 **Module ID:** `community.lumina-imtvec`  
-**Version:** `3.0.1`  
+**Version:** `3.0.2`  
 **Publisher:** `KasoluINT`  
 **Upstream Engine:** [KasoluINT/Lumina-IMTVec](https://github.com/KasoluINT/Lumina-IMTVec)
 

@@ -155,7 +155,7 @@ def vectorize_op(task: TaskContext) -> None:
             "hasTransparency": res.has_transparency,
             "tol": tol_override,
             "variant": variant,
-            "engine": "lumina-imtvec-subpixel-v3.0.1",
+            "engine": "lumina-imtvec-subpixel-v3.0.2",
         },
         ensure_ascii=False,
     ).encode("utf-8")

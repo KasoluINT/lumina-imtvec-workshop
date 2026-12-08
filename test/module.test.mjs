@@ -13,7 +13,7 @@ test("manifest identity, version, single-model declaration, and pre-install lice
   assert.equal(manifest.manifestVersion, 2);
   assert.equal(manifest.id, "community.lumina-imtvec");
   assert.equal(manifest.version, pkg.version);
-  assert.equal(manifest.version, "3.0.1");
+  assert.equal(manifest.version, "3.0.2");
   assert.equal(manifest.entrypoints.ui, "ui/index.html");
   assert.equal(manifest.backend.models.length, 1);
   assert.equal(manifest.backend.models[0].id, "boundary_contour_v4");
@@ -67,7 +67,7 @@ test("buildHandoffRequest preserves SVG/PNG bytes, bounds, colorLibraryId, and v
     colorLibraryId: "lumina-default",
   });
   assert.equal(req.moduleId, "community.lumina-imtvec");
-  assert.equal(req.moduleVersion, "3.0.1");
+  assert.equal(req.moduleVersion, "3.0.2");
   assert.equal(req.preserveCanvasBounds, true);
   assert.equal(req.colorLibraryId, "lumina-default");
   assert.equal(req.pngBytes.byteLength, 4);
