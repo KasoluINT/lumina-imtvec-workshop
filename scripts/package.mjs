@@ -96,7 +96,7 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
     <div>
       <div class="hdr-title">
         <h1 id="title">Lumina-IMTVec 矢量引擎</h1>
-        <span class="badge" id="verBadge">v3.0.0 · Subpixel-Vec</span>
+        <span class="badge" id="verBadge">v3.0.1 · Subpixel-Vec</span>
       </div>
       <p class="sub" id="sub">单模型 Stage-1 V4 亚像素共享边界矢量引擎（零重叠 L/A/Q/C 平面拟合，支持透明底）。</p>
     </div>

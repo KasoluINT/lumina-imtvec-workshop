@@ -16,7 +16,7 @@
   1. Integrating `boundary_contour_v4.onnx` into paid software, commercial cloud/SaaS services, or monetized APIs;
   2. Operating a commercial print-on-demand service or commercial batch production pipeline powered by the model weight;
   3. Using the model weight or training corpora as commercial distillation teachers or commercial model-training datasets.
-- **Pre-Install & Pre-Use Disclosure**: This non-commercial restriction is disclosed **before installation** in `manifest.json` (`description.zh-CN` / `description.en-US`) and **before conversion** in the Workshop UI license banner.
+- **Pre-Install & Pre-Use Disclosure**: This non-commercial restriction is disclosed **before installation** in `manifest.json` (`permissions[0].reason` & `backend.models[0].license`, while top-level `manifest.description` stays byte-identical to `v1.1.1` per Registry stability rules) and **before conversion** in the Workshop UI license banner.
 
 ## 3. Contact
 For commercial licensing inquiries, please contact **KasoluINT** via GitHub.
