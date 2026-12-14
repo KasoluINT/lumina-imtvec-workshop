@@ -7,21 +7,27 @@ import { build } from "esbuild";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-test("manifest identity, version, single-model declaration, and pre-install license disclosure", async () => {
+test("manifest identity, version, V5 model declarations, and pre-install license disclosure", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
   const pkg = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
   assert.equal(manifest.manifestVersion, 2);
   assert.equal(manifest.id, "community.lumina-imtvec");
   assert.equal(manifest.version, pkg.version);
-  assert.equal(manifest.version, "3.0.2");
+  assert.equal(manifest.version, "3.3.0");
   assert.equal(manifest.entrypoints.ui, "ui/index.html");
-  assert.equal(manifest.backend.models.length, 1);
-  assert.equal(manifest.backend.models[0].id, "boundary_contour_v4");
-  assert.equal(manifest.backend.models[0].license, "CC-BY-NC-SA-4.0");
+  assert.equal(manifest.backend.models.length, 2);
+  assert.deepEqual(
+    manifest.backend.models.map((m) => m.id),
+    ["line_boundary_v5", "meta_param_predictor"],
+  );
+  for (const m of manifest.backend.models) {
+    assert.equal(m.license, "CC-BY-NC-SA-4.0");
+  }
   assert.deepEqual(manifest.backend.capabilities, []);
   assert.ok(manifest.description["zh-CN"].length <= 200);
   assert.ok(manifest.description["en-US"].length <= 200);
   assert.match(manifest.permissions[0].reason, /CC-BY-NC-SA-4\.0/);
+  assert.match(manifest.permissions[0].reason, /line_boundary_v5\.onnx/);
 });
 
 test("bundled ui/index.html is self-contained, has <head> before <script>, and no dynamic code", async () => {
@@ -33,7 +39,7 @@ test("bundled ui/index.html is self-contained, has <head> before <script>, and n
   assert.equal(/https?:\/\//i.test(html), false);
 });
 
-test("buildHandoffRequest preserves SVG/PNG bytes, bounds, colorLibraryId, and v3 recipe payload", async () => {
+test("buildHandoffRequest preserves SVG/PNG bytes, bounds, colorLibraryId, and v3.3 recipe payload", async () => {
   const bundled = await build({
     entryPoints: [path.join(root, "src/handoff.ts")],
     bundle: true,
@@ -55,7 +61,14 @@ test("buildHandoffRequest preserves SVG/PNG bytes, bounds, colorLibraryId, and v
     colorTier: "high",
     maxGradSteps: 8,
     gradientMode: "solid",
+    preprocessMode: "auto",
+    preprocessUsed: "v5_structure_guided(auto)",
     gapFiller: false,
+    minRegionArea: 0,
+    autoMatting: true,
+    mattingUsed: "zero_weight_solid",
+    outerBorderWidth: 8,
+    outerBorderColor: "#ffffff",
     linearGradients: 0,
     radialGradients: 0,
     tol: 0.3,
@@ -67,13 +80,15 @@ test("buildHandoffRequest preserves SVG/PNG bytes, bounds, colorLibraryId, and v
     colorLibraryId: "lumina-default",
   });
   assert.equal(req.moduleId, "community.lumina-imtvec");
-  assert.equal(req.moduleVersion, "3.0.2");
+  assert.equal(req.moduleVersion, "3.3.0");
   assert.equal(req.preserveCanvasBounds, true);
   assert.equal(req.colorLibraryId, "lumina-default");
   assert.equal(req.pngBytes.byteLength, 4);
   assert.ok(req.svgBytes && req.svgBytes.byteLength > 10);
-  assert.equal(req.recipeSource.payload.engine, "lumina-imtvec-subpixel-v3");
+  assert.equal(req.recipeSource.payload.engine, "lumina-imtvec-subpixel-v3.3");
   assert.equal(req.recipeSource.payload.colorTier, "high");
-  assert.equal(req.recipeSource.payload.gradientMode, "solid");
+  assert.equal(req.recipeSource.payload.preprocessMode, "auto");
+  assert.equal(req.recipeSource.payload.autoMatting, true);
+  assert.equal(req.recipeSource.payload.outerBorderWidth, 8);
   assert.equal(req.recipeSource.payload.gapFiller, false);
 });

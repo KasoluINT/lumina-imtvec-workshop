@@ -1,22 +1,28 @@
 const PHASE_ZH: Record<string, string> = {
-  preparing: "安全解码图像与加载单模型权重",
-  analyzing: "一阶 V4 26 通道神经边界与角点场推理",
-  partitioning: "渐变扩散去噪、AA 去混色与单区渐变分阶",
-  merging: "软渐变域合并与线性 / 椭圆径向渐变拟合",
+  preparing: "安全解码图像与加载 V5 模型权重",
+  analyzing: "V5 先行推理原图锐利线条骨架与边界场（零断线保护）",
+  restoring: "执行 0 MB V5 结构化无断线修复与色域提纯",
+  matting: "执行 0 MB V5 边界防漏自动抠图与前景去溢色",
+  partitioning: "一等公民骨架保护、S-CIELAB 感知并色与色心提纯",
+  border: "生成等距有色外轮廓包边",
+  merging: "软渐变域合并与渐变拟合",
   topology: "构建亚像素共享边界拓扑图与 T 结点平滑",
   fitting: "共享链 L / A / Q / C 多图元精确拟合",
-  writing: "组装无重叠 SVG 与高保真 PNG 预览",
+  writing: "组装 Lumina 原生顶层无重叠 SVG 与 PNG 预览",
   done: "矢量化完成",
 };
 
 const PHASE_EN: Record<string, string> = {
-  preparing: "Decoding image & loading Stage-1 V4 ONNX",
-  analyzing: "Running Stage-1 V4 26-ch boundary & corner CNN",
-  partitioning: "Gradient diffusion, AA unmixing & step stratification",
-  merging: "Soft-seam gradient domain merging & fitting",
+  preparing: "Decoding image & loading V5 ONNX models",
+  analyzing: "Running V5-First 7-ch line skeleton & boundary CNN",
+  restoring: "Running 0-MB V5 structure-guided zero-line-break restoration",
+  matting: "Running 0-MB V5 boundary-guided auto-matting & despill",
+  partitioning: "First-class skeleton protection, S-CIELAB JND & core inverse-PSF",
+  border: "Generating constant-distance colored outer border",
+  merging: "Soft-seam gradient domain merging",
   topology: "Building subpixel shared-boundary planar graph",
   fitting: "Fitting shared L / A / Q / C curve primitives",
-  writing: "Writing zero-overlap SVG & preview PNG",
+  writing: "Writing Lumina-native top-level SVG & preview PNG",
   done: "Vectorization complete",
 };
 

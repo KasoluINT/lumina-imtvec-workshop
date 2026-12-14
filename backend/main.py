@@ -1,11 +1,15 @@
-"""Lumina Creative Workshop backend for Lumina-IMTVec v3.0.0
-(Single-model Stage-1 V4 26-ch CNN Subpixel Shared-Boundary Planar SVG engine).
+"""Lumina Creative Workshop backend for Lumina-IMTVec v3.3.0
+(V5-First Zero-Line-Break Structure Restoration + Adaptive Subpixel Planar SVG Engine).
 
-Uses ONLY 1 self-contained ONNX model (`boundary_contour_v4.onnx`) declared in
-``manifest.json`` and supplied by the host via ``task.models``. Outputs:
-  * ``svg``  - single-layer zero-overlap subpixel planar L/A/Q/C SVG (``image/svg+xml``)
+Uses ONLY the 2 self-contained ONNX models declared in ``manifest.json`` and supplied by
+the host via ``task.models``:
+  * ``line_boundary_v5.onnx``     - 7-ch razor-sharp line-skeleton & boundary neural field
+  * ``meta_param_predictor.onnx`` - lightweight adaptive meta-parameter residual predictor
+
+Outputs:
+  * ``svg``  - Lumina-native top-level `<path>` zero-overlap subpixel planar SVG (``image/svg+xml``)
   * ``png``  - rendered RGB/RGBA preview matching the SVG canvas (``image/png``)
-  * ``meta`` - JSON summary (dimensions, path/color/gradient counts, tier, options)
+  * ``meta`` - JSON summary (dimensions, path/color counts, tier, restoration/matting/border info)
 """
 from __future__ import annotations
 
@@ -22,27 +26,46 @@ _BACKEND_DIR = Path(__file__).resolve().parent
 if str(_BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(_BACKEND_DIR))
 
-_MODEL_ID = "boundary_contour_v4"
-_MODEL_FILENAME = "boundary_contour_v4.onnx"
+_V5_MODEL_ID = "line_boundary_v5"
+_V5_MODEL_FILENAME = "line_boundary_v5.onnx"
+_META_MODEL_ID = "meta_param_predictor"
+_META_MODEL_FILENAME = "meta_param_predictor.onnx"
 
 backend = Backend()
 
 
-def _resolve_v4_model_path(task: TaskContext) -> Path:
-    """Resolve the host-supplied `boundary_contour_v4.onnx` model file."""
+def _resolve_model_paths(task: TaskContext) -> tuple[Path, Path | None]:
+    """Resolve host-supplied V5 boundary ONNX (required) & adaptive meta ONNX (optional)."""
     models = getattr(task, "models", None) or {}
     if models:
-        p = models.get(_MODEL_ID)
-        if p is None or not Path(p).is_file():
-            raise TaskFailure("missing-models", f"Required model '{_MODEL_ID}' is missing.")
-        return Path(p)
+        p_v5 = models.get(_V5_MODEL_ID)
+        if p_v5 is None or not Path(p_v5).is_file():
+            raise TaskFailure("missing-models", f"Required model '{_V5_MODEL_ID}' is missing.")
+        p_meta = models.get(_META_MODEL_ID)
+        meta_path = Path(p_meta) if (p_meta is not None and Path(p_meta).is_file()) else None
+        return Path(p_v5), meta_path
 
     env_dir = os.environ.get("LUMINA_WORKSHOP_MODELS_DIR") or os.environ.get("LUMINA_WEIGHTS_DIR")
     if env_dir:
-        cand = Path(env_dir) / _MODEL_FILENAME
-        if cand.is_file():
-            return cand
+        d = Path(env_dir)
+        cand_v5 = d / _V5_MODEL_FILENAME
+        if cand_v5.is_file():
+            cand_meta = d / _META_MODEL_FILENAME
+            return cand_v5, cand_meta if cand_meta.is_file() else None
     raise TaskFailure("missing-models", "Required ONNX model file was not provided by the host.")
+
+
+def _parse_float(params: dict, key: str, default: float, lo: float, hi: float) -> float:
+    raw = params.get(key, default)
+    if raw is None:
+        return default
+    try:
+        v = float(raw)
+        if not np.isfinite(v):
+            return default
+        return max(lo, min(hi, v))
+    except (TypeError, ValueError):
+        return default
 
 
 @backend.operation("vectorize")
@@ -57,6 +80,9 @@ def vectorize_op(task: TaskContext) -> None:
 
     raw_tier = str(params.get("colorTier", "high")).strip().lower()
     color_tier = raw_tier if raw_tier in ("low", "medium", "high", "ultra") else "high"
+
+    raw_prep = str(params.get("preprocessMode", "auto")).strip().lower()
+    preprocess_mode = raw_prep if raw_prep in ("auto", "light", "heavy", "off") else "auto"
 
     raw_gmode = str(params.get("gradientMode", "solid")).strip().lower()
     gradient_mode = raw_gmode if raw_gmode in ("solid", "svg_gradient") else "solid"
@@ -73,10 +99,21 @@ def vectorize_op(task: TaskContext) -> None:
         except (TypeError, ValueError):
             tol_override = None
 
+    min_region_area = _parse_float(params, "minRegionArea", 0.0, 0.0, 200.0)
+    auto_matting = bool(params.get("autoMatting", False))
+    matting_remove_holes = bool(params.get("mattingRemoveHoles", True))
+    matting_tol = _parse_float(params, "mattingTol", 24.0, 6.0, 64.0)
+
+    outer_border_enabled = bool(params.get("outerBorderEnabled", False))
+    outer_border_width = _parse_float(params, "outerBorderWidth", 0.0, 0.0, 60.0)
+    if not outer_border_enabled and "outerBorderEnabled" in params:
+        outer_border_width = 0.0
+    outer_border_color = str(params.get("outerBorderColor", "#ffffff") or "#ffffff").strip()
+
     task.check_cancelled()
     task.progress(0, 100, "preparing")
 
-    v4_onnx_path = _resolve_v4_model_path(task)
+    v5_onnx_path, meta_onnx_path = _resolve_model_paths(task)
     os.environ["LUMINA_DISABLE_CPP"] = "1"
     variant = getattr(task, "variant", None) or os.environ.get("LUMINA_WORKSHOP_BACKEND_VARIANT", "cpu")
     if variant == "cpu":
@@ -85,6 +122,7 @@ def vectorize_op(task: TaskContext) -> None:
         os.environ.pop("LUMINA_FORCE_CPU", None)
 
     from PIL import Image, UnidentifiedImageError
+    from core.adaptive_params import clear_meta_ort_cache
     from core.line_net import clear_ort_cache
     from core.vectorizer import vectorize_pil_subpixel
 
@@ -108,11 +146,21 @@ def vectorize_op(task: TaskContext) -> None:
     try:
         res = vectorize_pil_subpixel(
             img,
-            v4_onnx_path=v4_onnx_path,
+            v5_onnx_path=v5_onnx_path,
+            meta_onnx_path=meta_onnx_path,
             color_tier=color_tier,
             tol=tol_override,
+            preprocess_mode=preprocess_mode,
             gap_filler_width=gap_filler_width,
+            min_region_area=min_region_area,
             gradient_mode=gradient_mode,
+            output_profile="lumina" if gradient_mode == "solid" else "standard",
+            auto_params="model",
+            auto_matting=auto_matting,
+            matting_remove_holes=matting_remove_holes,
+            matting_tol=matting_tol,
+            outer_border_width=outer_border_width,
+            outer_border_color=outer_border_color,
             progress_cb=_on_progress,
         )
     except (TaskFailure, TaskCancelled):
@@ -122,6 +170,7 @@ def vectorize_op(task: TaskContext) -> None:
     finally:
         try:
             clear_ort_cache()
+            clear_meta_ort_cache()
         except Exception:
             pass
 
@@ -148,14 +197,24 @@ def vectorize_op(task: TaskContext) -> None:
             "colorTier": res.color_tier,
             "maxGradSteps": res.max_grad_steps,
             "gradientMode": res.gradient_mode,
+            "outputProfile": res.output_profile,
+            "preprocessMode": preprocess_mode,
+            "preprocessUsed": res.preprocess_used,
+            "patinaScore": round(res.patina_score, 4),
+            "adaptiveSource": res.adaptive_source,
             "gapFiller": gap_filler,
             "gapFillerWidth": res.gap_filler_width,
+            "minRegionArea": min_region_area,
+            "autoMatting": auto_matting,
+            "mattingUsed": res.matting_used,
+            "outerBorderWidth": res.outer_border_width,
+            "outerBorderColor": res.outer_border_color,
             "linearGradients": res.n_linear_grads,
             "radialGradients": res.n_radial_grads,
             "hasTransparency": res.has_transparency,
             "tol": tol_override,
             "variant": variant,
-            "engine": "lumina-imtvec-subpixel-v3.0.2",
+            "engine": "lumina-imtvec-subpixel-v3.3.0",
         },
         ensure_ascii=False,
     ).encode("utf-8")

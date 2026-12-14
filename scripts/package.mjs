@@ -41,52 +41,56 @@ const html = `<!doctype html>
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{font:13.5px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:18px;background:var(--bg);color:var(--ink)}
-.card{max-width:620px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 28px rgba(15,23,42,.08)}
+.card{max-width:640px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 28px rgba(15,23,42,.08)}
 .hdr{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .hdr img{width:42px;height:42px;border-radius:11px;flex:0 0 auto;border:1px solid var(--line)}
 .hdr-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
 .badge{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);border:1px solid rgba(56,189,248,.28)}
 .sub{color:var(--muted);margin:3px 0 0;font-size:12.2px}
-.sec{margin:13px 0}
+.sec{margin:12px 0}
 .sec-lbl{display:block;font-size:12.5px;font-weight:600;margin-bottom:7px;color:var(--ink)}
-.tier-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.tier-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
-.tier-btn b{font-size:13px;font-weight:700}
+.tier-grid,.prep-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.tier-btn,.prep-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
+.tier-btn b,.prep-btn b{font-size:12.8px;font-weight:700}
 .tier-btn small{font-size:11px;color:var(--muted)}
-.tier-btn.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
-.tier-btn.active b{color:var(--accent)}
-.tier-hint{margin:6px 0 0;font-size:11.8px;color:var(--muted)}
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.mode-btn{text-align:left;padding:10px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
-.mode-btn b{display:block;font-size:12.8px;font-weight:700;margin-bottom:2px}
-.mode-btn small{display:block;font-size:11.2px;color:var(--muted);line-height:1.4}
-.mode-btn.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
-.mode-btn.active b{color:var(--accent)}
-.opt{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;cursor:pointer;background:var(--soft)}
+.tier-btn.active,.prep-btn.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.tier-btn.active b,.prep-btn.active b{color:var(--accent)}
+.tier-hint{margin:6px 0 0;font-size:11.6px;color:var(--muted)}
+.opt-box{border:1px solid var(--line);border-radius:10px;background:var(--soft);overflow:hidden}
+.opt{display:flex;align-items:flex-start;gap:9px;padding:10px 11px;font-size:12.5px;cursor:pointer}
 .opt input{margin-top:2px;accent-color:var(--accent)}
 .opt b{display:block;font-size:12.8px}
-.opt small{color:var(--muted);font-size:11.5px}
+.opt small{color:var(--muted);font-size:11.4px}
+.sub-panel{border-top:1px solid var(--line);padding:9px 11px 10px 30px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
+.sub-check{display:flex;align-items:center;gap:7px;font-size:12px;cursor:pointer;color:var(--ink)}
+.sub-check input{accent-color:var(--accent)}
+.color-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px}
+.color-pick{display:flex;align-items:center;gap:7px}
+.color-pick input[type=color]{width:30px;height:24px;border:1px solid var(--line);border-radius:6px;padding:0;background:transparent;cursor:pointer}
+.hex-tag{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;font-weight:600;color:var(--muted)}
 .srow{display:flex;flex-direction:column;gap:5px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;font-size:12.5px;background:var(--soft)}
+.srow-inline{display:flex;flex-direction:column;gap:4px;font-size:12px}
 .srow-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.srow-hdr b{font-size:12.6px}
+.srow-hdr b{font-size:12.4px}
 .srow-ctl{display:flex;align-items:center;gap:8px}
 .srow-ctl small{color:var(--muted);font-size:11px;min-width:28px;text-align:center}
 .srow-ctl input[type=range]{flex:1;accent-color:var(--accent)}
+.val-ro{font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;font-size:12px}
 .val-edit{cursor:text;font-weight:700;color:var(--accent);border-bottom:1px dashed var(--accent);padding:1px 4px;border-radius:5px;font-variant-numeric:tabular-nums}
 .val-input{width:64px;padding:1px 5px;border-radius:5px;border:1.5px solid var(--accent);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:700;text-align:right;outline:none}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .acts button{font:inherit;padding:9.5px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
 .acts button:disabled{opacity:.45;cursor:not-allowed}
 .acts button.primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));border-color:transparent;color:var(--accent-ink);font-weight:700}
-.lic-note{margin-top:12px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--soft);font-size:11.4px;color:var(--muted);line-height:1.48}
+.lic-note{margin-top:12px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:var(--soft);font-size:11.3px;color:var(--muted);line-height:1.48}
 .status{margin-top:12px;padding:10px 12px;background:var(--soft);border:1px solid var(--line);border-radius:10px;font-size:12.8px}
 .bar{height:5px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:8px}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));transition:width .3s}
 .prog{margin-top:6px;color:var(--muted);font-size:11.8px;min-height:18px}
 .prev{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:repeating-conic-gradient(var(--checker-a) 0 25%,var(--checker-b) 0 50%) 0 0/16px 16px;text-align:center}
 .prev img{max-width:100%;max-height:340px;display:block;margin:0 auto;object-fit:contain}
-.meta{padding:8px 11px;background:var(--card);border-top:1px solid var(--line);font-size:11.8px;color:var(--muted);text-align:left}
+.meta{padding:8px 11px;background:var(--card);border-top:1px solid var(--line);font-size:11.6px;color:var(--muted);text-align:left}
 </style>
 </head>
 <body>
@@ -96,9 +100,9 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
     <div>
       <div class="hdr-title">
         <h1 id="title">Lumina-IMTVec 矢量引擎</h1>
-        <span class="badge" id="verBadge">v3.0.2 · Subpixel-Vec</span>
+        <span class="badge" id="verBadge">v3.3.0 · V5-First</span>
       </div>
-      <p class="sub" id="sub">单模型 Stage-1 V4 亚像素共享边界矢量引擎（零重叠 L/A/Q/C 平面拟合，支持透明底）。</p>
+      <p class="sub" id="sub">V5 先行零断线结构修复 + 自适应亚像素共享边界引擎（Lumina 原生顶层纯平色块 SVG）。</p>
     </div>
   </div>
 
@@ -114,24 +118,62 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
   </div>
 
   <div class="sec">
-    <span class="sec-lbl" id="lblGradMode">填充与渐变输出模式</span>
-    <div class="mode-grid">
-      <button type="button" class="mode-btn active" id="modeSolid">
-        <b id="solidTitle">纯色平滑分层（3D 打印推荐）</b>
-        <small id="solidDesc">纯平涂无重叠色块，无 &lt;defs&gt; 渐变标签，最适配 Lumina 叠色 3D 转换器。</small>
-      </button>
-      <button type="button" class="mode-btn" id="modeSvgGrad">
-        <b id="svgGradTitle">真 SVG 渐变（线性 / 椭圆径向）</b>
-        <small id="svgGradDesc">将柔和光影拟合为原生线性与椭圆径向渐变，适合矢量设计软件与网页渲染。</small>
-      </button>
+    <span class="sec-lbl" id="lblPrep">原图结构修复（0 MB V5 零断线）</span>
+    <div class="prep-grid">
+      <button type="button" class="prep-btn active" data-prep="auto"><b>自动</b></button>
+      <button type="button" class="prep-btn" data-prep="light"><b>轻度</b></button>
+      <button type="button" class="prep-btn" data-prep="heavy"><b>强力</b></button>
+      <button type="button" class="prep-btn" data-prep="off"><b>关闭</b></button>
+    </div>
+    <p class="tier-hint" id="prepHint">V5 先行锁住细线骨架，再按原图压缩程度自适应去噪提纯（零断线推荐）</p>
+  </div>
+
+  <div class="sec">
+    <div class="opt-box">
+      <label class="opt">
+        <input type="checkbox" id="autoMatting">
+        <span><b id="lblAutoMatting">自动抠图去底（0 MB，V5 边界防漏）</b><small id="hintAutoMatting">自动去除纯色/平滑渐变/假棋盘格背景并消除边缘溢色（原图自带透明通道时自动保留原透明底）。</small></span>
+      </label>
+      <div class="sub-panel" id="mattingSub" hidden>
+        <label class="sub-check">
+          <input type="checkbox" id="mattingHoles" checked>
+          <span id="lblMattingHoles">同步抠除封闭镂空内孔</span>
+        </label>
+        <div class="srow-inline">
+          <div class="srow-hdr"><b id="lblMattingTol">背景容差</b><span class="val-ro" id="mattingTolVal">24</span></div>
+          <div class="srow-ctl"><small>6</small><input type="range" id="mattingTol" min="6" max="64" step="1" value="24"><small>64</small></div>
+        </div>
+      </div>
     </div>
   </div>
 
   <div class="sec">
-    <label class="opt">
-      <input type="checkbox" id="gapFiller">
-      <span><b id="lblGapFiller">防微缝底衬描边（1.0 px，可选）</b><small id="hintGapFiller">默认关闭（0 px 纯填充，适合 3D 转换器）；开启后消除浏览器抗锯齿共享边界微缝。</small></span>
-    </label>
+    <div class="opt-box">
+      <label class="opt">
+        <input type="checkbox" id="outerBorder">
+        <span><b id="lblOuterBorder">外轮廓有色厚边（贴纸包边，可选）</b><small id="hintOuterBorder">透明底原图或开启自动抠图时生效，沿最外轮廓外扩一圈固定厚度的自定义有色边。</small></span>
+      </label>
+      <div class="sub-panel" id="borderSub" hidden>
+        <div class="srow-inline">
+          <div class="srow-hdr"><b id="lblBorderWidth">外边厚度</b><span class="val-ro" id="borderWidthVal">8 px</span></div>
+          <div class="srow-ctl"><small>1</small><input type="range" id="borderWidth" min="1" max="60" step="1" value="8"><small>60</small></div>
+        </div>
+        <div class="color-row">
+          <b id="lblBorderColor">外边颜色</b>
+          <div class="color-pick">
+            <input type="color" id="borderColor" value="#ffffff">
+            <span class="hex-tag" id="borderColorHex">#FFFFFF</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="srow">
+      <div class="srow-hdr"><b id="lblMinArea">最小区块合并面积（碎块清理）</b><span class="val-ro" id="minAreaVal">智能自动</span></div>
+      <div class="srow-ctl"><small>自动</small><input type="range" id="minArea" min="0" max="64" step="1" value="0"><small>64</small></div>
+    </div>
   </div>
 
   <div class="sec">
@@ -141,13 +183,22 @@ h1{font-size:17px;font-weight:700;margin:0;letter-spacing:-.01em}
     </div>
   </div>
 
+  <div class="sec">
+    <div class="opt-box">
+      <label class="opt">
+        <input type="checkbox" id="gapFiller">
+        <span><b id="lblGapFiller">防微缝底衬描边（1.0 px，可选）</b><small id="hintGapFiller">默认关闭（0 px 纯填充，最适配 Lumina 3D 转换器）；开启后消除浏览器抗锯齿微缝。</small></span>
+      </label>
+    </div>
+  </div>
+
   <div class="acts">
     <button id="convert" class="primary" disabled>选择图片并转换</button>
     <button id="cancel" hidden>取消</button>
     <button id="handoff" disabled>交给 Lumina 转换器</button>
   </div>
 
-  <div class="lic-note" id="licNote">许可提示：插件源码遵循 Apache-2.0；内置单个自训 ONNX 权重（boundary_contour_v4.onnx）遵循 CC-BY-NC-SA-4.0，仅限个人/学术/非商用（禁止用于付费软件、商业 API 或商业按需打印流水线）。用户对自有原图保留完整版权。</div>
+  <div class="lic-note" id="licNote">许可提示：插件源码遵循 Apache-2.0；内置自训 ONNX 权重（line_boundary_v5.onnx、meta_param_predictor.onnx）遵循 CC-BY-NC-SA-4.0，仅限个人/学术/非商用（禁止用于付费软件、商业 API 或商业按需打印流水线）。用户对自有原图保留完整版权。</div>
   <div class="status" id="status">正在连接宿主…</div>
   <div class="bar"><i id="barFill"></i></div>
   <div class="prog" id="progress"></div>

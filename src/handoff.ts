@@ -5,6 +5,7 @@ const MM_PER_PIXEL = 25.4 / 300;
 
 export type ColorTier = "low" | "medium" | "high" | "ultra";
 export type GradientMode = "solid" | "svg_gradient";
+export type PreprocessMode = "auto" | "light" | "heavy" | "off";
 
 export interface ConversionResult {
   projectId: string;
@@ -17,7 +18,14 @@ export interface ConversionResult {
   colorTier: ColorTier;
   maxGradSteps: number;
   gradientMode: GradientMode;
+  preprocessMode: PreprocessMode;
+  preprocessUsed: string;
   gapFiller: boolean;
+  minRegionArea: number;
+  autoMatting: boolean;
+  mattingUsed: string;
+  outerBorderWidth: number;
+  outerBorderColor: string;
   linearGradients: number;
   radialGradients: number;
   tol: number;
@@ -63,11 +71,16 @@ export function buildHandoffRequest(
       renderSchemaVersion: ctx.renderSchema,
       payload: {
         source: result.inputName,
-        engine: "lumina-imtvec-subpixel-v3",
+        engine: "lumina-imtvec-subpixel-v3.3",
         colorTier: result.colorTier,
         maxGradSteps: result.maxGradSteps,
         gradientMode: result.gradientMode,
+        preprocessMode: result.preprocessMode,
         gapFiller: result.gapFiller,
+        minRegionArea: result.minRegionArea,
+        autoMatting: result.autoMatting,
+        outerBorderWidth: result.outerBorderWidth,
+        outerBorderColor: result.outerBorderColor,
         tol: result.tol,
       },
     },

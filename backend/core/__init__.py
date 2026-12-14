@@ -1,1 +1,1 @@
-"""Lumina-IMTVec v3.0.0 Subpixel Shared-Boundary Planar Vectorizer (Workshop Core)."""
+"""Lumina-Subpixel-Vec: Stage 1 V4 CNN + Preprocessing guided subpixel shared-boundary planar vectorizer."""

@@ -5,6 +5,7 @@ import {
   type ColorTier,
   type ConversionResult,
   type GradientMode,
+  type PreprocessMode,
 } from "./handoff.ts";
 import { describeProgress } from "./progressText.ts";
 import { safeTaskFileName, safeTaskMimeType } from "./taskInput.ts";
@@ -57,24 +58,81 @@ const TIERS: Record<ColorTier, TierMeta> = {
   },
 };
 
+interface PrepMeta {
+  zh: string;
+  en: string;
+  hintZh: string;
+  hintEn: string;
+}
+
+const PREPS: Record<PreprocessMode, PrepMeta> = {
+  auto: {
+    zh: "自动",
+    en: "Auto",
+    hintZh: "V5 先行锁住细线骨架，再按原图压缩程度自适应去噪提纯（零断线推荐）",
+    hintEn: "V5-First locks thin lines, then adapts structure restoration to JPEG/WebP patina (recommended)",
+  },
+  light: {
+    zh: "轻度",
+    en: "Light",
+    hintZh: "轻度去噪与 4:2:0 色度对齐，保留清晰原图原始质感",
+    hintEn: "Light denoising & 4:2:0 chroma alignment for clean illustrations",
+  },
+  heavy: {
+    zh: "强力",
+    en: "Heavy",
+    hintZh: "针对低码率 JPEG/网图强力去除色块振铃与串色，同时保持细线不破损",
+    hintEn: "Stronger deblocking & ringing removal for heavily compressed images without breaking thin lines",
+  },
+  off: {
+    zh: "关闭",
+    en: "Off",
+    hintZh: "跳过 2x 结构修复，直接进行无振铃升采样与矢量化（适合无损原图）",
+    hintEn: "Skip 2x structure restoration and use anti-ringing upsampling only (lossless sources)",
+  },
+};
+
 const titleEl = document.getElementById("title") as HTMLElement;
 const badgeEl = document.getElementById("verBadge") as HTMLElement;
 const subEl = document.getElementById("sub") as HTMLElement;
 const lblTier = document.getElementById("lblTier") as HTMLElement;
 const tierHintEl = document.getElementById("tierHint") as HTMLElement;
-const lblGradMode = document.getElementById("lblGradMode") as HTMLElement;
-const btnSolid = document.getElementById("modeSolid") as HTMLButtonElement;
-const btnSvgGrad = document.getElementById("modeSvgGrad") as HTMLButtonElement;
-const solidTitleEl = document.getElementById("solidTitle") as HTMLElement;
-const solidDescEl = document.getElementById("solidDesc") as HTMLElement;
-const svgGradTitleEl = document.getElementById("svgGradTitle") as HTMLElement;
-const svgGradDescEl = document.getElementById("svgGradDesc") as HTMLElement;
-const gapFillerEl = document.getElementById("gapFiller") as HTMLInputElement;
-const lblGapFiller = document.getElementById("lblGapFiller") as HTMLElement;
-const hintGapFiller = document.getElementById("hintGapFiller") as HTMLElement;
+const lblPrep = document.getElementById("lblPrep") as HTMLElement;
+const prepHintEl = document.getElementById("prepHint") as HTMLElement;
+
+const autoMattingEl = document.getElementById("autoMatting") as HTMLInputElement;
+const lblAutoMatting = document.getElementById("lblAutoMatting") as HTMLElement;
+const hintAutoMatting = document.getElementById("hintAutoMatting") as HTMLElement;
+const mattingSubEl = document.getElementById("mattingSub") as HTMLElement;
+const mattingHolesEl = document.getElementById("mattingHoles") as HTMLInputElement;
+const lblMattingHoles = document.getElementById("lblMattingHoles") as HTMLElement;
+const lblMattingTol = document.getElementById("lblMattingTol") as HTMLElement;
+const mattingTolEl = document.getElementById("mattingTol") as HTMLInputElement;
+const mattingTolValEl = document.getElementById("mattingTolVal") as HTMLElement;
+
+const outerBorderEl = document.getElementById("outerBorder") as HTMLInputElement;
+const lblOuterBorder = document.getElementById("lblOuterBorder") as HTMLElement;
+const hintOuterBorder = document.getElementById("hintOuterBorder") as HTMLElement;
+const borderSubEl = document.getElementById("borderSub") as HTMLElement;
+const lblBorderWidth = document.getElementById("lblBorderWidth") as HTMLElement;
+const borderWidthEl = document.getElementById("borderWidth") as HTMLInputElement;
+const borderWidthValEl = document.getElementById("borderWidthVal") as HTMLElement;
+const lblBorderColor = document.getElementById("lblBorderColor") as HTMLElement;
+const borderColorEl = document.getElementById("borderColor") as HTMLInputElement;
+const borderColorHexEl = document.getElementById("borderColorHex") as HTMLElement;
+
+const lblMinArea = document.getElementById("lblMinArea") as HTMLElement;
+const minAreaEl = document.getElementById("minArea") as HTMLInputElement;
+const minAreaValEl = document.getElementById("minAreaVal") as HTMLElement;
+
 const lblTol = document.getElementById("lblTol") as HTMLElement;
 const tolEl = document.getElementById("tol") as HTMLInputElement;
 const tolValEl = document.getElementById("tolVal") as HTMLElement;
+
+const gapFillerEl = document.getElementById("gapFiller") as HTMLInputElement;
+const lblGapFiller = document.getElementById("lblGapFiller") as HTMLElement;
+const hintGapFiller = document.getElementById("hintGapFiller") as HTMLElement;
+
 const convertBtn = document.getElementById("convert") as HTMLButtonElement;
 const cancelBtn = document.getElementById("cancel") as HTMLButtonElement;
 const handoffBtn = document.getElementById("handoff") as HTMLButtonElement;
@@ -86,11 +144,16 @@ const previewWrap = document.getElementById("previewWrap") as HTMLElement;
 const previewImg = document.getElementById("previewImg") as HTMLImageElement;
 const metaLine = document.getElementById("metaLine") as HTMLElement;
 const tierButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".tier-btn"));
+const prepButtons = Array.from(document.querySelectorAll<HTMLButtonElement>(".prep-btn"));
 
 let isEn = false;
 let curTier: ColorTier = "high";
-let curGradMode: GradientMode = "solid";
+let curPrep: PreprocessMode = "auto";
 let curTol = 0.30;
+let curMinArea = 0;
+let curMattingTol = 24;
+let curBorderWidth = 8;
+let curBorderColor = "#ffffff";
 let lastResult: ConversionResult | null = null;
 let previewUrl: string | null = null;
 let activeTaskId: string | null = null;
@@ -99,6 +162,31 @@ function setTol(v: number): void {
   curTol = Math.round(Math.max(0.15, Math.min(0.60, v)) * 100) / 100;
   tolEl.value = curTol.toFixed(2);
   tolValEl.textContent = `${curTol.toFixed(2)} px`;
+}
+
+function setMinArea(v: number): void {
+  curMinArea = Math.round(Math.max(0, Math.min(64, v)));
+  minAreaEl.value = String(curMinArea);
+  minAreaValEl.textContent = curMinArea === 0 ? (isEn ? "Auto" : "智能自动") : `${curMinArea} px²`;
+}
+
+function setMattingTol(v: number): void {
+  curMattingTol = Math.round(Math.max(6, Math.min(64, v)));
+  mattingTolEl.value = String(curMattingTol);
+  mattingTolValEl.textContent = String(curMattingTol);
+}
+
+function setBorderWidth(v: number): void {
+  curBorderWidth = Math.round(Math.max(1, Math.min(60, v)));
+  borderWidthEl.value = String(curBorderWidth);
+  borderWidthValEl.textContent = `${curBorderWidth} px`;
+}
+
+function setBorderColor(v: string): void {
+  const s = /^#[0-9a-f]{6}$/i.test(v.trim()) ? v.trim().toLowerCase() : "#ffffff";
+  curBorderColor = s;
+  borderColorEl.value = s;
+  borderColorHexEl.textContent = s.toUpperCase();
 }
 
 function updateTierUi(): void {
@@ -116,11 +204,22 @@ function updateTierUi(): void {
   tierHintEl.textContent = isEn ? active.hintEn : active.hintZh;
 }
 
-function updateGradModeUi(): void {
-  btnSolid.classList.toggle("active", curGradMode === "solid");
-  btnSvgGrad.classList.toggle("active", curGradMode === "svg_gradient");
-  btnSolid.setAttribute("aria-pressed", String(curGradMode === "solid"));
-  btnSvgGrad.setAttribute("aria-pressed", String(curGradMode === "svg_gradient"));
+function updatePrepUi(): void {
+  for (const btn of prepButtons) {
+    const m = btn.dataset.prep as PreprocessMode;
+    const info = PREPS[m];
+    btn.classList.toggle("active", m === curPrep);
+    btn.setAttribute("aria-pressed", String(m === curPrep));
+    const titleSpan = btn.querySelector("b");
+    if (titleSpan) titleSpan.textContent = isEn ? info.en : info.zh;
+  }
+  const active = PREPS[curPrep];
+  prepHintEl.textContent = isEn ? active.hintEn : active.hintZh;
+}
+
+function updateSubPanels(): void {
+  mattingSubEl.hidden = !autoMattingEl.checked;
+  borderSubEl.hidden = !outerBorderEl.checked;
 }
 
 for (const btn of tierButtons) {
@@ -133,16 +232,21 @@ for (const btn of tierButtons) {
   });
 }
 
-btnSolid.addEventListener("click", () => {
-  curGradMode = "solid";
-  updateGradModeUi();
-});
+for (const btn of prepButtons) {
+  btn.addEventListener("click", () => {
+    const m = btn.dataset.prep as PreprocessMode;
+    if (!PREPS[m]) return;
+    curPrep = m;
+    updatePrepUi();
+  });
+}
 
-btnSvgGrad.addEventListener("click", () => {
-  curGradMode = "svg_gradient";
-  updateGradModeUi();
-});
-
+autoMattingEl.addEventListener("change", updateSubPanels);
+outerBorderEl.addEventListener("change", updateSubPanels);
+mattingTolEl.addEventListener("input", () => setMattingTol(Number.parseFloat(mattingTolEl.value)));
+borderWidthEl.addEventListener("input", () => setBorderWidth(Number.parseFloat(borderWidthEl.value)));
+borderColorEl.addEventListener("input", () => setBorderColor(borderColorEl.value));
+minAreaEl.addEventListener("input", () => setMinArea(Number.parseFloat(minAreaEl.value)));
 tolEl.addEventListener("input", () => setTol(Number.parseFloat(tolEl.value)));
 
 tolValEl.addEventListener("click", (ev) => {
@@ -184,33 +288,44 @@ function applyLocale(state: WorkshopUiState): void {
   const loc = String((state as { locale?: string }).locale ?? "zh-CN").toLowerCase();
   isEn = loc.startsWith("en");
   titleEl.textContent = isEn ? "Lumina-IMTVec Vectorizer" : "Lumina-IMTVec 矢量引擎";
-  badgeEl.textContent = `v${MODULE_VERSION} · Subpixel-Vec`;
+  badgeEl.textContent = `v${MODULE_VERSION} · V5-First`;
   subEl.textContent = isEn
-    ? "Single-ONNX Stage-1 V4 subpixel shared-boundary engine (L/A/Q/C planar fills, RGBA transparency)."
-    : "单模型 Stage-1 V4 亚像素共享边界矢量引擎（零重叠 L/A/Q/C 平面拟合，支持透明底）。";
+    ? "V5-First zero-line-break restoration + adaptive subpixel shared-boundary engine (Lumina-native flat <path> SVG)."
+    : "V5 先行零断线结构修复 + 自适应亚像素共享边界引擎（Lumina 原生顶层纯平色块 SVG）。";
   lblTier.textContent = isEn ? "Per-Region Gradient Steps" : "单区渐变分阶档位";
-  lblGradMode.textContent = isEn ? "Fill & Gradient Output Mode" : "填充与渐变输出模式";
-  solidTitleEl.textContent = isEn ? "Solid Planar Steps (3D Print Default)" : "纯色平滑分层（3D 打印推荐）";
-  solidDescEl.textContent = isEn
-    ? "Flat solid polygons only, zero <defs> gradients — ideal for Lumina 3D stacked-color conversion."
-    : "纯平涂无重叠色块，无 <defs> 渐变标签，最适配 Lumina 叠色 3D 转换器。";
-  svgGradTitleEl.textContent = isEn ? "True SVG Gradients" : "真 SVG 渐变（线性 / 椭圆径向）";
-  svgGradDescEl.textContent = isEn
-    ? "Merges soft shading into <linearGradient> & elliptical <radialGradient> for design & web."
-    : "将柔和光影拟合为原生线性与椭圆径向渐变，适合矢量设计软件与网页渲染。";
+  lblPrep.textContent = isEn ? "0-MB V5 Structure Restoration (Zero Line-Break)" : "原图结构修复（0 MB V5 零断线）";
+
+  lblAutoMatting.textContent = isEn ? "Auto Background Removal (0 MB, V5-Guided)" : "自动抠图去底（0 MB，V5 边界防漏）";
+  hintAutoMatting.textContent = isEn
+    ? "Removes solid, gradient, or fake checkerboard backgrounds and despills foreground halos cleanly."
+    : "自动去除纯色/平滑渐变/假棋盘格背景并消除边缘溢色（原图自带透明通道时自动保留原透明底）。";
+  lblMattingHoles.textContent = isEn ? "Also punch enclosed background holes" : "同步抠除封闭镂空内孔";
+  lblMattingTol.textContent = isEn ? "Background Color Tolerance" : "背景容差";
+
+  lblOuterBorder.textContent = isEn ? "Colored Die-Cut Outer Border (Optional)" : "外轮廓有色厚边（贴纸包边，可选）";
+  hintOuterBorder.textContent = isEn
+    ? "Adds a uniform-distance colored outline around transparent or auto-matted artwork."
+    : "透明底原图或开启自动抠图时生效，沿最外轮廓外扩一圈固定厚度的自定义有色边。";
+  lblBorderWidth.textContent = isEn ? "Border Thickness" : "外边厚度";
+  lblBorderColor.textContent = isEn ? "Border Color" : "外边颜色";
+
+  lblMinArea.textContent = isEn ? "Min Region Merge Area (Crumb Cleanup)" : "最小区块合并面积（碎块清理）";
+  lblTol.textContent = isEn ? "Curve Fitting Tolerance (click value to edit)" : "共享边界曲线拟合容差（点击数字修改）";
   lblGapFiller.textContent = isEn ? "Anti-Seam Underlay Stroke (1.0 px)" : "防微缝底衬描边（1.0 px，可选）";
   hintGapFiller.textContent = isEn
-    ? "Off (0 px pure fill) by default for 3D converter; enable if viewing SVG in Chromium/WebView."
-    : "默认关闭（0 px 纯填充，适合 3D 转换器）；开启后消除浏览器抗锯齿共享边界微缝。";
-  lblTol.textContent = isEn ? "Curve Fitting Tolerance (click value to edit)" : "共享边界曲线拟合容差（点击数字修改）";
+    ? "Off (0 px pure fill) by default for Lumina 3D converter; enable if previewing SVG in WebView."
+    : "默认关闭（0 px 纯填充，最适配 Lumina 3D 转换器）；开启后消除浏览器抗锯齿微缝。";
+
   convertBtn.textContent = isEn ? "Choose Image & Vectorize" : "选择图片并转换";
   cancelBtn.textContent = isEn ? "Cancel" : "取消";
   handoffBtn.textContent = isEn ? "Send to Lumina Converter" : "交给 Lumina 转换器";
   licNoteEl.textContent = isEn
-    ? "License Notice: Source code is Apache-2.0; the single self-trained ONNX model (boundary_contour_v4.onnx) is CC-BY-NC-SA-4.0 (personal/academic/non-commercial use only; no paid software, commercial APIs, or commercial print-on-demand). You retain full copyright to your own input images."
-    : "许可提示：插件源码遵循 Apache-2.0；内置单个自训 ONNX 权重（boundary_contour_v4.onnx）遵循 CC-BY-NC-SA-4.0，仅限个人/学术/非商用（禁止用于付费软件、商业 API 或商业按需打印流水线）。用户对自有原图保留完整版权。";
+    ? "License Notice: Source code is Apache-2.0; self-trained ONNX models (line_boundary_v5.onnx, meta_param_predictor.onnx) are CC-BY-NC-SA-4.0 (personal/academic/non-commercial use only; no paid software, commercial APIs, or commercial print-on-demand). You retain full copyright to your own input images."
+    : "许可提示：插件源码遵循 Apache-2.0；内置自训 ONNX 权重（line_boundary_v5.onnx、meta_param_predictor.onnx）遵循 CC-BY-NC-SA-4.0，仅限个人/学术/非商用（禁止用于付费软件、商业 API 或商业按需打印流水线）。用户对自有原图保留完整版权。";
   updateTierUi();
-  updateGradModeUi();
+  updatePrepUi();
+  setMinArea(curMinArea);
+  updateSubPanels();
 }
 
 function setStatus(text: string): void {
@@ -226,9 +341,10 @@ function setPreview(
     colors: number;
     colorTier: ColorTier;
     maxGradSteps: number;
-    gradientMode: GradientMode;
-    linearGradients: number;
-    radialGradients: number;
+    preprocessUsed: string;
+    mattingUsed: string;
+    outerBorderWidth: number;
+    outerBorderColor: string;
     gapFiller: boolean;
   },
 ): void {
@@ -236,26 +352,33 @@ function setPreview(
   previewUrl = URL.createObjectURL(new Blob([pngBytes], { type: "image/png" }));
   previewImg.src = previewUrl;
   const tMeta = TIERS[meta.colorTier] ?? TIERS.high;
-  const gCount = meta.linearGradients + meta.radialGradients;
-  const modeTxt =
-    meta.gradientMode === "svg_gradient"
-      ? isEn
-        ? `SVG Grad (${meta.linearGradients}L/${meta.radialGradients}R)`
-        : `真渐变 (${meta.linearGradients}线性/${meta.radialGradients}径向)`
-      : isEn
-        ? "Solid Planar"
-        : "纯色分层";
+  const extras: string[] = [];
+  if (meta.preprocessUsed && meta.preprocessUsed !== "off") {
+    extras.push(isEn ? `Restore:${meta.preprocessUsed}` : `修复:${meta.preprocessUsed}`);
+  }
+  if (meta.mattingUsed && meta.mattingUsed !== "off") {
+    extras.push(isEn ? "Auto-Matted" : "已自动抠图");
+  }
+  if (meta.outerBorderWidth > 0) {
+    extras.push(isEn ? `Border ${meta.outerBorderWidth}px` : `包边 ${meta.outerBorderWidth}px`);
+  }
   const seamTxt = meta.gapFiller ? (isEn ? "1px underlay" : "1px 消缝") : isEn ? "0px pure fill" : "0px 纯填充";
+  extras.push(seamTxt);
   metaLine.textContent = isEn
-    ? `${meta.width}×${meta.height} · ${meta.paths.toLocaleString()} regions · ${meta.colors} colors · Tier: ${tMeta.en} (≤${meta.maxGradSteps}) · ${modeTxt}${gCount > 0 ? "" : ""} · ${seamTxt}`
-    : `${meta.width}×${meta.height} · ${meta.paths.toLocaleString()} 个色块 · ${meta.colors} 色 · ${tMeta.zh}档 (≤${meta.maxGradSteps}阶) · ${modeTxt} · ${seamTxt}`;
+    ? `${meta.width}×${meta.height} · ${meta.paths.toLocaleString()} regions · ${meta.colors} colors · Tier: ${tMeta.en} (≤${meta.maxGradSteps}) · ${extras.join(" · ")}`
+    : `${meta.width}×${meta.height} · ${meta.paths.toLocaleString()} 个色块 · ${meta.colors} 色 · ${tMeta.zh}档 (≤${meta.maxGradSteps}阶) · ${extras.join(" · ")}`;
   previewWrap.hidden = false;
 }
 
 async function main(): Promise<void> {
   setTol(curTol);
+  setMinArea(curMinArea);
+  setMattingTol(curMattingTol);
+  setBorderWidth(curBorderWidth);
+  setBorderColor(curBorderColor);
   updateTierUi();
-  updateGradModeUi();
+  updatePrepUi();
+  updateSubPanels();
 
   const client = await connectWorkshop({
     moduleId: MODULE_ID,
@@ -294,19 +417,35 @@ async function main(): Promise<void> {
       const mimeType = safeTaskMimeType(picked.mimeType, picked.name);
       const fileName = safeTaskFileName(picked.name, mimeType);
       const colorTier = curTier;
-      const gradientMode = curGradMode;
+      const preprocessMode = curPrep;
+      const gradientMode: GradientMode = "solid";
       const gapFiller = gapFillerEl.checked;
       const tol = curTol;
+      const minRegionArea = curMinArea;
+      const autoMatting = autoMattingEl.checked;
+      const mattingRemoveHoles = mattingHolesEl.checked;
+      const mattingTol = curMattingTol;
+      const outerBorderEnabled = outerBorderEl.checked;
+      const outerBorderWidth = outerBorderEnabled ? curBorderWidth : 0;
+      const outerBorderColor = curBorderColor;
 
-      setStatus(isEn ? "Submitting Stage-1 V4 vectorization task..." : "已提交单模型 Stage-1 V4 矢量化任务…");
+      setStatus(isEn ? "Submitting V5-First vectorization task..." : "已提交 V5 零断线矢量化任务…");
       barFillEl.style.width = "3%";
       const task = await client.backend.submit({
         operation: "vectorize",
         params: {
           colorTier,
+          preprocessMode,
           gradientMode,
           gapFiller,
           tol,
+          minRegionArea,
+          autoMatting,
+          mattingRemoveHoles,
+          mattingTol,
+          outerBorderEnabled,
+          outerBorderWidth,
+          outerBorderColor,
         },
         inputs: [{ name: "image", fileName, mimeType, bytes: picked.bytes }],
         idempotencyKey: crypto.randomUUID(),
@@ -368,7 +507,14 @@ async function main(): Promise<void> {
         colorTier: ColorTier;
         maxGradSteps: number;
         gradientMode: GradientMode;
+        preprocessMode?: PreprocessMode;
+        preprocessUsed?: string;
         gapFiller: boolean;
+        minRegionArea?: number;
+        autoMatting?: boolean;
+        mattingUsed?: string;
+        outerBorderWidth?: number;
+        outerBorderColor?: string;
         linearGradients: number;
         radialGradients: number;
         tol: number | null;
@@ -384,7 +530,14 @@ async function main(): Promise<void> {
         colorTier: meta.colorTier ?? colorTier,
         maxGradSteps: meta.maxGradSteps ?? TIERS[colorTier].steps,
         gradientMode: meta.gradientMode ?? gradientMode,
+        preprocessMode: meta.preprocessMode ?? preprocessMode,
+        preprocessUsed: meta.preprocessUsed ?? "off",
         gapFiller: Boolean(meta.gapFiller),
+        minRegionArea: meta.minRegionArea ?? minRegionArea,
+        autoMatting: Boolean(meta.autoMatting ?? autoMatting),
+        mattingUsed: meta.mattingUsed ?? "off",
+        outerBorderWidth: meta.outerBorderWidth ?? 0,
+        outerBorderColor: meta.outerBorderColor ?? "",
         linearGradients: meta.linearGradients ?? 0,
         radialGradients: meta.radialGradients ?? 0,
         tol: meta.tol ?? tol,
@@ -397,9 +550,10 @@ async function main(): Promise<void> {
         colors: lastResult.colors,
         colorTier: lastResult.colorTier,
         maxGradSteps: lastResult.maxGradSteps,
-        gradientMode: lastResult.gradientMode,
-        linearGradients: lastResult.linearGradients,
-        radialGradients: lastResult.radialGradients,
+        preprocessUsed: lastResult.preprocessUsed,
+        mattingUsed: lastResult.mattingUsed,
+        outerBorderWidth: lastResult.outerBorderWidth,
+        outerBorderColor: lastResult.outerBorderColor,
         gapFiller: lastResult.gapFiller,
       });
       handoffBtn.disabled = false;

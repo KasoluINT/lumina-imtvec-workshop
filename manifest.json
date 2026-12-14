@@ -1,7 +1,7 @@
 {
   "manifestVersion": 2,
   "id": "community.lumina-imtvec",
-  "version": "3.0.2",
+  "version": "3.3.0",
   "name": {
     "zh-CN": "Lumina-IMTVec 矢量引擎",
     "en-US": "Lumina-IMTVec Vectorizer"
@@ -24,7 +24,7 @@
   "permissions": [
     {
       "name": "image.pick",
-      "reason": "由用户选择要转换的插画，交由本地单模型 ONNX 后端矢量化（源码 Apache-2.0；自训模型 boundary_contour_v4.onnx 遵循 CC-BY-NC-SA-4.0，仅限非商用）"
+      "reason": "由用户选择要转换的插画，交由本地 ONNX 后端（V5 零断线结构修复与亚像素矢量引擎）处理（源码 Apache-2.0；自训模型 line_boundary_v5.onnx、meta_param_predictor.onnx 遵循 CC-BY-NC-SA-4.0，仅限非商用）"
     },
     {
       "name": "color-library.read",
@@ -45,11 +45,19 @@
     "capabilities": [],
     "models": [
       {
-        "id": "boundary_contour_v4",
-        "fileName": "boundary_contour_v4.onnx",
-        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v2.1.0/boundary_contour_v4.onnx",
-        "sha256": "f792f6a6843ba5b0945aafe8654a0ffd22b208901f1b8cb375573c04fff8dff4",
-        "bytes": 3863156,
+        "id": "line_boundary_v5",
+        "fileName": "line_boundary_v5.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v3.3.0/line_boundary_v5.onnx",
+        "sha256": "5d645f77b170d7655f72cdbf94a7b119aab419f4c5317ca069ed9404ee795cde",
+        "bytes": 8934327,
+        "license": "CC-BY-NC-SA-4.0"
+      },
+      {
+        "id": "meta_param_predictor",
+        "fileName": "meta_param_predictor.onnx",
+        "url": "https://github.com/KasoluINT/lumina-imtvec-workshop/releases/download/v3.3.0/meta_param_predictor.onnx",
+        "sha256": "7728e7a7efaff8c25befd0bf54ebb462d01340e1ee0ba272618980156c2b094c",
+        "bytes": 1370,
         "license": "CC-BY-NC-SA-4.0"
       }
     ],
